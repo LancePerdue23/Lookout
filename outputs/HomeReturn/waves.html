@@ -1,0 +1,1015 @@
+<style>
+#waves{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:20000;display:none;background:radial-gradient(ellipse at 86% -20%,#164356,transparent 63%),#07111e;color:#f5fbff;padding:4vw 5vw;font:1.45vw Arial}
+#waves .wn{display:flex;align-items:center;justify-content:space-between;height:3vw}
+#waves b{font-size:2vw;letter-spacing:-.06vw}#waves b i{color:#65e0d3}
+#waves button{color:#c0d0e3;border-radius:3vw;padding:.8vw 1.45vw;margin-right:.5vw;background:#ffffff12;font:inherit}
+#waves .chosen{color:#71eadd}#waves .wf{background:#b9fff3;color:#031320}
+#wcount,#whint{color:#adc1d1;font-size:1.35vw}
+#wtitle{font-weight:bold;font-size:2.8vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3.2vw 0 2.1vw}
+#wcards{display:flex;gap:1.65vw;height:29.4vw}
+#waves .wc{display:inline-block;text-align:left;width:16.6vw;background:transparent;padding:0;margin:0;vertical-align:top;border-radius:0}
+#waves .wc+.wc{margin-left:1.65vw}#wcards{gap:0}
+#waves .wc span{display:block;height:24.9vw;border-radius:1vw;background:#172e43 center/cover;overflow:hidden}
+#waves .wc strong{display:block;font-size:1.33vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-top:1.15vw}
+#waves .wc.wf span{box-shadow:0 0 0 .27vw #79f1dd;transform:scale(1.025)}
+#waves .wc.wf strong{color:#fff}#whint{margin-top:1.25vw}
+#wplayer{position:absolute;left:0;top:0;width:100%;height:100%;background:#050911;display:none}
+#wplayer iframe{border:0;width:100%;height:91%;display:block;background:black}
+#wbar{height:9%;padding:0 2vw;display:flex;align-items:center;justify-content:space-between}
+#waves #wbar button{font-size:1.2vw;padding:.45vw 1.1vw}
+#weps{display:none;position:absolute;left:0;right:0;top:0;bottom:0;padding:4vw 6vw;background:radial-gradient(ellipse at 90% 0,#163f50,transparent 62%),#07111e}
+#waves .wehead{display:flex;justify-content:space-between;align-items:center;color:#7ae8da;letter-spacing:.08em;font-size:1.22vw}
+#weheadTitle{font-size:3vw;font-weight:bold;margin:2vw 0 2.7vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#waves .wepanels{display:flex;height:32vw}
+#weseasons{width:22vw;padding-right:3vw;border-right:1px solid #ffffff26}
+#wenums{width:65vw;padding-left:3vw}
+#waves #weps button{height:4.45vw;margin:0 .8vw .8vw 0;padding:0;border-radius:.8vw;background:#ffffff0e;width:9.45vw;font-size:1.65vw}
+#waves #weseasons button{width:100%;text-align:left;padding:0 1.2vw}
+#waves #weps .chosen{background:hsl(var(--h),28%,23%)}
+#waves #weps .wf{background:#a0f6e9;color:#06222c;font-weight:bold}
+#waves #wehint{font-size:1.4vw;color:#bed6e6;margin-top:1.1vw}
+#waves #wplayer iframe,#waves #wplayer video{width:100%;height:100%;pointer-events:none;display:block}
+#waves #wbar{position:absolute;bottom:0;left:0;right:0;height:12%;background:linear-gradient(transparent,#020710 45%);padding-top:1.3vw;transition:opacity .16s}
+#waves #wstatus{max-width:34vw;font-size:1.25vw;color:#c0e4ed}
+#waves #wplayer.quiet #wbar{opacity:0}
+#wkeyboard{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:#07111efc;padding:7vw 10vw}
+#wtyped{font-size:2.6vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1.6vw 0 3vw}
+#waves #wkeys button{width:7.25vw;height:5vw;padding:0;margin:0 .65vw .7vw 0;border-radius:.8vw;font-size:1.5vw}
+#wproviders{margin-top:3vw;display:flex;flex-wrap:wrap}
+#waves #wproviders button{width:19vw;height:5.7vw;margin:0 1vw 1vw 0;border-radius:1vw;font-size:1.55vw}
+#waves #wproviders .wf{background:#a0f6e9;color:#06222c}
+
+#waves #wpause{position:absolute;inset:0;left:0;right:0;top:0;bottom:0;display:none;background:radial-gradient(ellipse at 80% 0,#164356,transparent 75%),#07111e;padding:13vw 10vw}
+#waves #wplayer.paused #wbar{display:none}
+#wpname{font-size:3.5vw;font-weight:bold;margin:1.8vw 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#wptime{font-size:2vw;color:#cbdeed}
+#wptrack{height:.6vw;margin:2vw 0 3vw;background:#375062;border-radius:1vw}
+#wpfill{height:100%;border-radius:1vw;background:#79f1dd}
+#waves .wc span{position:relative}
+#waves .wc i{position:absolute;bottom:0;left:0;height:.45vw;background:#79f1dd}
+
+/* Watch uses the hue sampled by the launcher. Keep a dark surface for pale wallpapers. */
+#waves{--h:171;--sat:79%;--accent:hsl(var(--h),var(--sat),74%);--dark:hsl(var(--h),34%,6%);--surface:hsl(var(--h),28%,12%);padding:2.7vw 4.5vw;background:var(--dark);overflow:hidden}
+#wtabs{display:flex}#wtabs button:nth-child(3){order:-1}#wtabs button:nth-child(4){order:2}#wtabs button:nth-child(5){order:3}
+#waves .wn,#whero,#wcards,#whint,#wshelf{position:relative}
+#waves .wn{height:3vw;justify-content:flex-start;gap:4vw}
+#waves .wn b{font-size:2.55vw;letter-spacing:-.12vw}
+#waves b i,#waves .chosen,#waves .wehead,#waves #wprompt>div:first-child{color:var(--accent)!important}
+#waves .wf,#waves #wproviders .wf,#waves #weps .wf{background:var(--accent);color:#071111}
+#waves button{color:#e1e5e9;font-weight:600}
+#waves #wtabs button{background:none;padding:.68vw 1vw;font-size:1.38vw}
+#waves #wtabs .wf,#waves #wtabs .chosen{color:var(--accent);box-shadow:inset 0 -.2vw var(--accent);border-radius:0}
+#waves #wtabs .wf{background:var(--accent);color:#071111;border-radius:3vw}
+#wcount{margin-left:auto;font-size:1.32vw;color:white}
+#wbackdrop{position:absolute;top:0;right:0;width:78vw;height:44vw;background:center/cover}
+#wveil{position:absolute;inset:0;background:linear-gradient(90deg,var(--dark) 22%,transparent 78%),linear-gradient(0deg,var(--dark) 21%,transparent 58%,#0008)}
+#whero{height:28.35vw;padding-top:4.5vw;width:48vw}
+#wmeta,#wtag{color:var(--accent);font-size:1.22vw;letter-spacing:.14vw;font-weight:bold;text-transform:uppercase}
+#wtitle{font-size:4vw;line-height:1.1;letter-spacing:-.12vw;margin:.95vw 0;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#wdesc{font-size:1.5vw;width:39vw;line-height:1.4;color:#e0e4e7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#whero .wa{position:absolute;bottom:2vw}
+#whero button{height:4vw;padding:0 2vw;margin-right:.9vw}
+#whero .wf{box-shadow:0 0 0 .28vw #fff5}
+#wshelf{font-size:2vw;font-weight:600;margin:0 0 1.35vw}
+#wcards{height:15vw}
+#waves .wc{width:21.52vw;margin:0;flex-shrink:0}
+#waves .wc+.wc{margin-left:1.64vw}
+#waves .wc span{height:11.4vw;background-color:var(--surface);background-position:50% 32%}
+#waves .wc.wf{background:none;color:var(--accent)}
+#waves .wc.wf span{box-shadow:0 0 0 .27vw var(--accent)}
+#waves .wc.wf strong{color:var(--accent)}
+#waves .wc strong{padding-top:.72vw;font-size:1.5vw}
+#waves .wc small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:#bbc4cb;font-size:1.24vw;font-weight:400;margin-top:.2vw}
+#waves .wc i,#wpfill{background:var(--accent)}
+#waves .wc em{position:absolute;bottom:.85vw;right:.65vw;font-style:normal;background:#000b;font-size:1.14vw;border-radius:.35vw;padding:.23vw .52vw;color:white}
+#whint{position:absolute!important;right:4.5vw;top:33.6vw;font-size:1.18vw;color:#c8d0d5}
+#waves #wkeyboard,#waves #weps,#waves #wprompt{background:linear-gradient(125deg,var(--surface),var(--dark))!important}
+#waves #weps{left:auto;width:53vw;padding:3.4vw;box-shadow:-8vw 0 12vw #000a;z-index:4}
+#waves #weps .wepanels{height:36vw}
+#waves #weheadTitle{font-size:2.8vw;margin:1.4vw 0 2vw}
+#waves #weseasons{width:14vw;padding-right:1vw}
+#waves #weseasons button{width:12vw;height:4.55vw;margin:0 0 1vw;font-size:1.4vw}
+#waves #wenums{width:32vw;padding-left:1.3vw}
+#waves #wenums button{display:flex;align-items:center;width:100%;padding:.5vw .75vw;font-size:1.4vw;height:5.35vw;margin:0 0 .55vw;text-align:left}
+#wenums img{width:7.2vw;height:4.1vw;object-fit:cover;border-radius:.4vw;margin-right:.8vw}
+#wenums span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wenums small{display:block;font-size:1.1vw;opacity:.76;margin-top:.25vw}
+#wehint{font-size:1.24vw}
+#waves #wplayer{z-index:5}
+#waves.drawer #weps{z-index:6}
+#waves #wsettings{overflow:auto;position:absolute;right:0;top:0;bottom:0;background:var(--surface);width:35vw;padding:5vw 3vw;z-index:8;box-shadow:-10vw 0 12vw #0009}
+#wsettings b{display:block;margin-bottom:2vw}
+#wsettings button{display:block;width:100%;text-align:left;border-radius:.7vw;padding:1.4vw;margin:.6vw 0}
+#waves #wbar #wsettingsBtn{font-size:1.4vw;padding:0 1.35vw}
+#waves #wbar #wcc{border:.16vw solid currentColor;border-radius:.62vw;height:3vw;padding:0 .75vw}
+#waves #wbar #wcc.enabled{color:var(--accent)}
+#waves #wbar #wcc.wf{color:var(--dark)}
+#waves #wplayer.withSettings #wbar{visibility:hidden}
+#waves #wcaptionBox{position:absolute;bottom:19vw;left:6%;width:88%;text-align:center;pointer-events:none;z-index:2}
+#waves #wplayer.quiet #wcaptionBox{bottom:4vw}
+#waves #wplayer.withSettings #wcaptionBox{bottom:4vw;left:2%;width:61%}
+#wcaption{white-space:pre-line;font:bold 2.3vw/1.37 Arial;color:white;background:#000d;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.15vw .65vw;text-shadow:0 1px 3px #000}
+#wcaption:empty{display:none}
+#waves #wbar #wsettingsBtn.wf{background:var(--accent)}
+#waves #wplayer #wstatus{max-width:30vw;font-size:1.1vw!important}
+#waves #wplayer #wpname{max-width:58vw;font-size:3vw}
+#waves #wplayer #wstatus{bottom:13.8vw}
+#waves #wplayer.picking #wstatus{max-width:none}
+#waves #wplayer #wbar .jump{font-size:1.45vw}
+#waves #wplayer #wbar button{white-space:nowrap}
+#waves #wplayer #wbar #wexit{margin-left:1vw}
+#waves #wplayer #wbar #wtoggle{font-size:2vw}
+#waves #wplayer #wbar #wexit.wf{background:var(--accent)}
+#waves #wbar,#waves #wplayer.paused #wbar{position:absolute;bottom:0;left:0;right:0;display:block;height:auto;background:linear-gradient(transparent,#030609be 40%,#030609f7);padding:10vw 4.5vw 3.1vw}
+#waves #wplayer.quiet #wbar{opacity:0;pointer-events:none}
+#waves #wpause{display:none!important}
+#wpname{margin:.6vw 0 1.25vw;font-size:3.4vw;letter-spacing:-.1vw}
+#wptime{display:flex;align-items:center;gap:1.4vw;color:white;font-size:1.35vw;font-variant-numeric:tabular-nums}
+#wptrack{flex:1;margin:0;background:#ffffff52;height:.6vw}
+#wpfill{width:0;position:relative}
+#wpfill:after{content:'';position:absolute;right:-.66vw;top:-.4vw;background:var(--accent);width:1.4vw;height:1.4vw;border-radius:50%}
+#wcontrols{display:flex;align-items:center;gap:.8vw;margin-top:1.85vw}
+#waves #wbar button{font-size:1.4vw;padding:0 1.45vw;height:4.1vw;margin:0;background:#ffffff1c}
+#waves #wbar button.wf,#waves #wbar #wtoggle{background:var(--accent);color:#061311}
+#waves #wbar #wtoggle{width:5vw;height:5vw;padding:0;font-size:2.1vw}
+#waves #wbar #wtoggle.wf{box-shadow:0 0 0 .32vw white}
+#waves #wbar .jump{background:transparent;padding:0 .75vw;font-size:1.6vw}
+#wstatus{position:absolute;right:4.5vw;bottom:14vw;font-size:1.18vw!important;text-align:right}
+#wplayer.picking #winfo,#wplayer.picking #wcontrols .live{display:none!important}
+#wplayer.picking #wstatus{position:static}
+#wplayer.picking #wbar{padding-top:1vw}
+#wplayer.picking #wcontrols{margin-top:1vw}
+#waves #wplayer.picking #wcontrols button{font-size:1.25vw}
+
+</style>
+<div id="waves">
+<div id="wbackdrop"></div><div id="wveil"></div><div class="wn"><b><i>▶</i> Watch</b><div id="wtabs"><button>Movies</button><button>Series</button><button>Home</button><button>Search</button><button>Close</button><button>My List</button></div><span id="wcount"></span></div>
+<div id="whero"><div id="wmeta"></div><div id="wtitle">Loading titles…</div><div id="wdesc"></div><div class="wa" id="wactions"><button id="wplay"></button><button id="wlist"></button></div></div><div id="wshelf"></div><div id="wcards"></div><div id="whint"></div>
+<div id="wkeyboard"><b><i>▶</i> Watch &nbsp; / &nbsp; Search</b><div id="wtyped"></div><div id="wkeys"></div><p>Arrows to move &nbsp; · &nbsp; OK to select &nbsp; · &nbsp; Back to cancel</p></div>
+<div id="weps">
+ <div class="wehead"><span>WATCH &nbsp; / &nbsp; SERIES</span><span id="wemeta"></span></div>
+ <div id="weheadTitle"></div>
+ <div class="wepanels"><div id="weseasons"></div><div id="wenums"></div></div>
+ <div id="wehint"></div>
+</div>
+<div id="wsettings" role="dialog" aria-label="Playback settings" style="display:none"></div><div id="wplayer"><div id="wcaptionBox"><span id="wcaption"></span></div><div id="wpause"></div><div id="wprompt" style="display:none;padding:7vw 9vw;height:100%;background:radial-gradient(ellipse at 85% 0,#164356,transparent 65%),#07111e">
+ <div style="color:#79f1dd;letter-spacing:.14em;font-size:1.2vw">WATCH &nbsp; / &nbsp; TV PLAYBACK</div>
+ <div id="wname" style="font-size:3.5vw;font-weight:bold;margin:1.6vw 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden"></div>
+ <div style="max-width:55vw;line-height:1.6;color:#c0d0e3;font-size:1.6vw">Choose a player. Popups and redirects are possible with the sandbox off.</div>
+ <div id="wproviders"></div>
+ </div><div id="wbar"><span id="wstatus"></span><div id="winfo"><div id="wtag"></div><div id="wpname"></div><div id="wptime"><span id="wat"></span><div id="wptrack"><div id="wpfill"></div></div><span id="wduration"></span></div></div><div id="wcontrols"><button id="wtoggle" aria-label="Play or pause"></button><button id="wminus" class="jump">↶ 10</button><button id="wplus" class="jump">10 ↷</button><span style="flex:1"></span><button id="wepisode">Episodes</button><button id="wnext">Next episode ▸</button><button aria-label="Settings" id="wsettingsBtn">Settings</button><button id="wcc" aria-label="Closed captions">CC</button><button id="wretry">Players</button><button id="wwatch">Hide controls</button><button id="wmark">Save episode</button><button id="wcine">PC Relay · Live controls</button><button id="wnoCC">Fallback · CC off (beta)</button><button id="wexit">Back</button></div></div></div>
+
+</div>
+<script>
+(function(){
+ var $=function(n){return document.getElementById(n)},box=$('waves'),tabs=$('wtabs').children,player=$('wplayer')
+ var index=0,kind=0,topRow=false,tab=0,all=[],items=[],query='',active=false,choice=0,frame=null,loading=false,notice=0
+ var preview=location.pathname==='/preview',base=preview?'/preview':location.pathname
+ var retryStart=0,deadline=0,confirmed=false,asking=false
+ var providerCfg=/*PROVIDERS*/null||{}
+ var providers=Array.isArray(providerCfg.players)?providerCfg.players.slice():[]
+ var relayOrigin=typeof providerCfg.relayOrigin==='string'?providerCfg.relayOrigin:''
+ var relayLabel=typeof providerCfg.relayLabel==='string'&&providerCfg.relayLabel?providerCfg.relayLabel:'PC Relay'
+ var relayPrefix=typeof providerCfg.relayEventPrefix==='string'&&providerCfg.relayEventPrefix?providerCfg.relayEventPrefix:'player'
+ var fallbackIdx=Number.isInteger(providerCfg.fallbackIndex)&&providerCfg.fallbackIndex>=0&&providerCfg.fallbackIndex<providers.length?providerCfg.fallbackIndex:-1
+ var altOrigin=typeof providerCfg.altOrigin==='string'?providerCfg.altOrigin:''
+ var errorEvent=typeof providerCfg.errorEvent==='string'?providerCfg.errorEvent:''
+ // A LAN HTTP parent leaves the HTTPS embed without WebCrypto.
+ var canUseCine=!!(relayOrigin&&window.isSecureContext&&window.crypto&&window.crypto.subtle)
+ var relayType='video/mp4;codecs="avc1.42E028,mp4a.40.2"'
+ var useRelay=/*RELAY*/false&&!!relayOrigin&&!canUseCine&&window.MediaSource&&window.ReadableStream&&MediaSource.isTypeSupported(relayType)
+ var cine=relayOrigin?providers.length:-1
+ if(relayOrigin)providers.push([useRelay?relayLabel+' (PC)':relayLabel,relayOrigin])
+ var preferred=(canUseCine||useRelay)&&cine>=0?cine:(fallbackIdx>=0?fallbackIdx:0),selected=preferred,originalMain4=true
+ if(relayLabel)$('wcine').textContent=relayLabel+' · Live controls'
+ if(fallbackIdx>=0&&providers[fallbackIdx])$('wnoCC').textContent=providers[fallbackIdx][0]+' · CC off (beta)'
+ function hasControls(){return (cine>=0&&selected===cine)||(fallbackIdx>=0&&selected===fallbackIdx)}
+ function sendControl(command,args){
+  if(useRelay)return frame.control(command,args)
+  frame.contentWindow.postMessage({type:relayPrefix+':command',command:command,args:args||[]},source())
+ }
+ function label(){return providers[selected]?providers[selected][0]:'Watch'}
+ function source(){return providers[selected]?providers[selected][1]:''}
+ function playerUrl(tv,id,season,episode){
+  if(!providers[selected])return ''
+  if(cine>=0&&selected===cine)return source()+'/embed/'+(tv?'tv/'+id+'?s='+season+'&e='+episode+'&':'movie/'+id+'?')+'autoplay=true&autonext=false&continueprompt=false'
+  var p=providers[selected]
+  var options=tv&&p[4]||p[3]||''
+  // Alternate fallback player accepts a blank WebVTT track when CC off is requested.
+  if(fallbackIdx>=0&&selected===fallbackIdx&&!originalMain4)options=options.replace('player=jw&','')+'&sub_file='+encodeURIComponent('data:text/vtt;base64,V0VCVlRUCgo=')+'&sub_label=No%20captions'
+  return source()+p[2]+(tv?'tv/'+id+'/'+season+'/'+episode:'movie/'+id)+(options?'?'+options:'')
+ }
+
+ function status(text){
+  $('wstatus').textContent=label()+(panel&&rows[si]?'   ·   S'+rows[si].number+' E'+ep:'')+'   ·   '+text
+ }
+ function warn(text){
+  clearTimeout(deadline);choice=0;paintBar();clearTimeout(notice);status(text)
+ }
+ var historyMap={},pendingTime=null,saveDelay=0,position=null,paused=false,target=0,gotEvents=false
+ function historyKey(t){
+  return (t.path.indexOf('/movies/')===0?'m':'')+t.path.split('/')[2].split('-')[0]
+ }
+ function currentKey(){return historyKey(items[index])}
+ function atSeason(){if(browsing)return rows[playingSeason].number;return series()&&panel&&rows[si]?rows[si].number:0}
+ function atEpisode(){return series()?(browsing?playingEpisode:ep):0}
+ function savedTime(id,s,e){
+  var h=historyMap[id]
+  return h&&h.times['s'+s+'e'+e]
+ }
+ function finished(x){return x&&x.duration-x.watched<=3}
+ function timeLabel(v){
+  var n=Math.floor(v||0)
+  return (n>=3600?Math.floor(n/3600)+':':'')+(n>=3600?('0'+Math.floor(n/60)%60).slice(-2):Math.floor(n/60))+':'+('0'+n%60).slice(-2)
+ }
+ function savedLabel(id,s,e){
+  var x=savedTime(id,s,e)
+  return x?'   ·   '+(finished(x)?'Watched':timeLabel(x.watched)+' / '+timeLabel(x.duration)):''
+ }
+ function savePlace(progress){
+  if(!items[index]||(series()&&(!panel||!rows[si]))||(!series()&&!progress))return
+  var s=atSeason(),e=atEpisode(),id=currentKey(),key='s'+s+'e'+e,h=historyMap[id]||{times:{}}
+  var data={event:'wavesPlace',path:items[index].path,season:s,episode:e}
+  if(progress){
+   data.watched=progress.watched;data.duration=progress.duration
+   h.times[key]=progress
+  }
+  h.s=s;h.e=e;h.at=Date.now();historyMap[id]=h
+  if(preview)return
+  var req=new XMLHttpRequest()
+  req.open('POST',location.pathname);req.setRequestHeader('X-Lookout','waves');req.timeout=5000
+  req.onloadend=function(){var ok=false;try{ok=JSON.parse(req.responseText).ok}catch(err){}
+   if(!items[index]||items[index].path!==data.path||atSeason()!==s||atEpisode()!==e)return
+   if(!ok){if(frame||asking)warn('Save failed. Check Lookout.');else if(panel)$('wehint').textContent='Save failed. Check Lookout.'}
+   else if((frame||asking)&&!progress){status('Episode saved');paintBar()}}
+  req.send(JSON.stringify(data))
+ }
+ function flushTime(){
+  clearTimeout(saveDelay);saveDelay=0
+  if(pendingTime){savePlace(pendingTime);pendingTime=null}
+ }
+ function recordTime(p,final){
+  if(!p||typeof p.watched!=='number'||typeof p.duration!=='number'||!(p.watched>=0&&p.duration>0&&p.duration<=86400&&p.watched<=p.duration+2))return
+  position={watched:Math.min(p.watched,p.duration),duration:p.duration}
+  if(frame&&frame.cc)paintCC()
+  if(!quiet&&!paused)timeline()
+  if(!quiet&&!optionsOpen&&!paused&&hasControls())status(timeLabel(position.watched)+' / '+timeLabel(position.duration)+'   ·   OK pause   ·   ← → 10s')
+  if(!final&&(selected===cine?p.watched===0:p.watched<3))return
+  if(!confirmed){confirmed=true;clearTimeout(deadline);clearTimeout(retryStart);if(hasControls()&&!optionsOpen&&!paused)paintBar()}
+  if(p.watched<3&&!final)return
+  pendingTime=position
+  if(final)flushTime()
+  else if(!saveDelay){flushTime();saveDelay=setTimeout(flushTime,5000)}
+ }
+ window.addEventListener('message',function(ev){
+  if(!frame||ev.source!==frame.contentWindow||(ev.origin!==source()&&!(selected===0&&altOrigin&&ev.origin===altOrigin)))return
+  var m=ev.data
+  if(typeof m==='string'){try{m=JSON.parse(m)}catch(e){return}}
+  if(!m)return
+  playerEvent(m)
+ },false)
+ function playerEvent(m){
+  if(cine>=0&&selected===cine){
+   if(m.type===relayPrefix+':error'){
+    if(!confirmed&&!paused)frame.onerror()
+    else if(!paused)warn('Playback interrupted. Back for players.')
+   }else if(m.type===relayPrefix+':ended'&&position){
+    recordTime({watched:position.duration,duration:position.duration},true)
+   }else if(!paused&&(m.type===relayPrefix+':timeupdate'||m.type===relayPrefix+':seeked')){
+    recordTime({watched:m.currentTime,duration:m.duration},m.type===relayPrefix+':seeked')
+   }
+   return
+  }
+  if(errorEvent&&m.type===errorEvent){warn('Unavailable. OK to change player.');return}
+  var d=m.data
+  if(!d)return
+  if(fallbackIdx>=0&&selected===fallbackIdx&&m.type==='PLAYER_EVENT'){
+   if(String(d.mtmdbId||d.tmdbId)!==titleId()||d.mediaType!==(series()?'tv':'movie'))return
+   if(series()&&((d.season!=null&&+d.season!==atSeason())||(d.episode!=null&&+d.episode!==ep)))return
+   if(['timeupdate','pause','seeked','ended'].indexOf(d.event)<0)return
+   recordTime({watched:d.event==='ended'?d.duration:d.currentTime,duration:d.duration},d.event==='ended'||d.event==='pause')
+   if(position)gotEvents=true
+   return
+  }
+  if(gotEvents||m.type!=='MEDIA_DATA')return
+  var h=d[titleId()]
+  if(!h||(h.type&&h.type!==(series()?'tv':'movie')))return
+  var x=series()?h.show_progress&&h.show_progress['s'+atSeason()+'e'+ep]:h
+  recordTime(x&&x.progress,false)
+ }
+
+ // Fallback player only reports time. Relay player can keep the existing buffer on resume.
+ function resume(){
+  if(selected!==cine)return startPlayer(true,target)
+  if(target!==Math.floor(position.watched))sendControl('seek',[target])
+  sendControl('play')
+  paused=false;$('wpause').style.display='none';paintBar()
+  status('Resuming at '+timeLabel(target)+'…')
+ }
+
+ function timeline(){
+  if(!items[index])return
+  var s=atSeason(),name=s&&episodeName(s,ep)
+  $('wtag').textContent=(paused?'Paused   ·   ':'')+(s?'Season '+s+'   ·   Episode '+ep:'Movie')
+  $('wpname').textContent=cleanTitle(items[index])+(name?'   /   '+name:'')
+  var n=paused?target:position?position.watched:0
+  $('wat').textContent=timeLabel(n)
+  $('wduration').textContent=position?timeLabel(position.duration):'–:––'
+  $('wpfill').style.width=(position?100*n/position.duration:0)+'%'
+  $('wtoggle').textContent=paused?'▶':'Ⅱ'
+ }
+ var browsing=false,playingSeason=0,playingEpisode=0,wasPaused=false
+ function openEpisodes(){
+  if(!panel||!rows.length)return
+  playingSeason=si;playingEpisode=ep;wasPaused=paused
+  if(!paused&&position&&selected===cine)transport(0)
+  box.classList.add('drawer');browsing=true;inGrid=true;drawPanel()
+ }
+ function leaveEpisodes(){
+  box.classList.remove('drawer');browsing=false;si=playingSeason;ep=playingEpisode
+  if(paused&&!wasPaused)resume()
+  drawPanel()
+ }
+ function chooseEpisode(){
+  var nextSeason=si,nextEp=ep
+  if(browsing){
+   box.classList.remove('drawer')
+   si=playingSeason;ep=playingEpisode;browsing=false
+   if(si===nextSeason&&ep===nextEp){if(paused)resume();return}
+   closePlayer();si=nextSeason;ep=nextEp
+  }
+  drawPanel();defaultPlayer()
+ }
+ $('wepisode').onclick=openEpisodes
+ $('wtoggle').onclick=function(){if(paused)resume();else transport(0)}
+ $('wminus').onclick=function(){transport(-10)}
+ $('wplus').onclick=function(){transport(10)}
+ $('wptrack').onclick=function(e){
+  if(!position||!hasControls())return
+  var r=this.getBoundingClientRect()
+  transport(Math.round(position.duration*(e.clientX-r.left)/r.width)-(paused?target:Math.floor(position.watched)))
+ }
+ function transport(delta){
+  if(!position){warn('Waiting for the player clock…');return}
+  if(!paused){
+   paused=true;target=Math.floor(position.watched);flushTime()
+   clearTimeout(notice);clearTimeout(deadline)
+   clearTimeout(retryStart);optionsOpen=false
+   if(selected===cine)sendControl('pause')
+   else{var old=frame;frame=null;player.removeChild(old)}
+   player.className='paused';$('wpause').style.display='block'
+  }
+  target=Math.max(0,Math.min(Math.ceil(position.duration)-1,target+delta))
+  timeline()
+ }
+ var searchTicket=0,searching=false,searchFailed=false,hits=[]
+ function normalize(s){return s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()||s.toLowerCase()}
+ function searchTitles(value){
+  query=value.trim().slice(0,50)
+  var ticket=++searchTicket
+  hits=[];searchFailed=false;searching=!!query;topRow=false
+  filter();draw()
+  if(!query)return
+  var r=new XMLHttpRequest()
+  r.open('GET',base+'/waves/search/'+encodeURIComponent(query));r.timeout=30500
+  r.onloadend=function(){
+   if(ticket!==searchTicket||!query)return
+   searching=false
+   try{
+    var data=JSON.parse(r.responseText)
+    if(!Array.isArray(data.items))throw Error()
+    hits=data.items
+    hits.forEach(function(t){if(!all.some(function(a){return a.path===t.path}))all.push(t)})
+   }catch(e){searchFailed=true}
+   filter();draw()
+  }
+  r.send()
+ }
+ function filter(){
+  items=all.filter(function(t){return query?normalize(t.title).indexOf(normalize(query))>=0:kind===2||t.path.indexOf(kind?'/tv/':'/movies/')===0})
+  if(query){
+   if(searching)items=[]
+   else items=hits.concat(items.filter(function(t){return !hits.some(function(h){return historyKey(h)===historyKey(t)})}))
+  }
+  if(!query&&kind===2){
+   function saved(t){return historyMap[historyKey(t)]}
+   var seen={};items=items.filter(function(t){var k=historyKey(t);if(!saved(t)||seen[k])return false;seen[k]=true;return true}).sort(function(a,b){return saved(b).at-saved(a).at})
+  }
+  if(kind===5&&!query)items=library.slice()
+  heroFocus=false;index=0
+ }
+ var library=[],heroFocus=false,action=0,details={},order=[2,0,1,5,3,4]
+ try{library=JSON.parse(localStorage.getItem('lookoutWatchList')||'[]').filter(function(i){return i&&typeof i.title==='string'&&/^\/(movies|tv)\/\d+/.test(i.path)})}catch(e){library=[]}
+ function listed(t){return library.findIndex(function(i){return historyKey(i)===historyKey(t)})}
+ function saveList(){
+  if(!items.length)return
+  var n=listed(items[index])
+  if(n<0)library.unshift(items[index]);else library.splice(n,1)
+  try{localStorage.setItem('lookoutWatchList',JSON.stringify(library))}catch(e){}
+  if(kind===5&&!query)filter()
+  draw()
+ }
+ function cleanTitle(t){return t.title.replace(/\s*\(\d{4}\)$/,'')}
+ function info(t){return details[historyKey(t)]||{}}
+ function episodeName(s,e){var d=info(items[index]);return d.episodes&&d.episodes[s+'-'+e]||''}
+ function art(t,el){
+  var d=info(t)
+  if(d.imdb)el.style.backgroundImage='url("https://images.metahub.space/background/medium/'+d.imdb+'/img")'+(t.pic?',url("'+base+'/waves/'+t.pic+'")':'')
+  else el.style.backgroundImage=t.pic?'url("'+base+'/waves/'+t.pic+'")':'none'
+ }
+ function metadata(t){
+  var key=historyKey(t)
+  if(details[key])return
+  details[key]={}
+  var r=new XMLHttpRequest();r.open('GET',base+'/waves/details/'+key);r.timeout=11000
+  r.onloadend=function(){
+   try{var d=JSON.parse(r.responseText);if(!/^tt\d+$/.test(d.imdb))return;details[key]=d}catch(e){return}
+   if(!active||!items[index])return
+   if(currentKey()===key){hero();if(panel)drawPanel();if(frame||paused)timeline()}
+   var cards=$('wcards')
+   for(var j=0;j<cards.children.length;j++)if(cards.children[j]._key===key)art(t,cards.children[j].firstChild)
+  }
+  r.send()
+ }
+ function hero(){
+  var t=items[index];$('wactions').style.display=t?'block':'none'
+  if(!t){$('wbackdrop').style.backgroundImage='none';$('wmeta').textContent=$('wdesc').textContent='';return}
+  art(t,$('wbackdrop'))
+  var h=historyMap[currentKey()],p=h&&savedTime(currentKey(),h.s,h.e),d=info(t)
+  var media=series()?'Series':'Movie',year=d.year||(t.title.match(/\((\d{4})\)$/)||[])[1]
+  $('wmeta').textContent=[media,year,d.genre].filter(Boolean).join('   ·   ')
+  $('wtitle').textContent=cleanTitle(t)
+  $('wtitle').style.fontSize=cleanTitle(t).length>35?'2.8vw':'3.8vw'
+  $('wdesc').textContent=d.description|| (series()&&h?'Season '+h.s+'   ·   Episode '+h.e:'')
+  $('wplay').textContent=p&&!finished(p)?'▶   Resume'+(series()?' S'+h.s+' E'+h.e:''):series()?'Episodes':'▶   Play'
+  $('wlist').textContent=(listed(t)>=0?'✓   ':'＋   ')+'My List'
+  $('wplay').className=heroFocus&&!action?'wf':''
+  $('wlist').className=heroFocus&&action?'wf':''
+ }
+ function draw(){
+  var home=kind===2&&!query
+  for(var j=0;j<tabs.length;j++)tabs[j].className=topRow&&tab===j?'wf':(!query&&j===kind?'chosen':'')
+  $('wcount').textContent=items.length?(index+1)+' / '+items.length:''
+  $('wshelf').textContent=query?'Search results':home?'Continue Watching':tabs[kind].textContent
+  $('wtitle').textContent=loading?'Loading titles…':searching?'Searching…':query?'No matches for “'+query+'”':kind===5?'Your list is empty':home?'No watch history yet':'Catalogue unavailable'
+  $('whint').textContent=items.length?'↑  Actions     ·     ← →  Browse     ·     OK  Select':'↑  Browse categories'
+  hero()
+  var cards=$('wcards'),start=Math.floor(index/4)*4
+  if(cards._items===items&&cards._start===start){
+   for(var i=0;i<cards.children.length;i++)cards.children[i].className='wc'+(!topRow&&!heroFocus&&start+i===index?' wf':'')
+   return
+  }
+  cards._items=items;cards._start=start;cards.textContent=''
+  items.slice(start,start+4).forEach(function(t,i){
+   var card=document.createElement('button'),pic=document.createElement('span'),title=document.createElement('strong'),sub=document.createElement('small')
+   card.className='wc'+(!topRow&&!heroFocus&&start+i===index?' wf':'')
+   art(t,pic);metadata(t)
+   var id=card._key=historyKey(t),h=historyMap[id],progress=h&&savedTime(id,h.s,h.e)
+   if(progress){
+    var bar=document.createElement('i'),left=document.createElement('em')
+    bar.style.width=Math.min(100,100*progress.watched/progress.duration)+'%'
+    left.textContent=finished(progress)?'Watched':Math.ceil((progress.duration-progress.watched)/60)+' min left'
+    pic.appendChild(bar);pic.appendChild(left)
+   }
+   title.textContent=cleanTitle(t)
+   sub.textContent=h&&h.s?'Season '+h.s+'   ·   Episode '+h.e:(id.charAt(0)==='m'?'Movie':'Series')+'   '+(t.title.match(/\(\d{4}\)$/)||[''])[0]
+   card.appendChild(pic);card.appendChild(title);card.appendChild(sub);cards.appendChild(card)
+   card.onclick=function(){index=start+i;heroFocus=topRow=false;draw();play()}
+  })
+ }
+ $('wplay').onclick=function(){play(true)}
+ $('wlist').onclick=saveList
+ function open(){
+  if(canUseCine&&cine>=0&&providers[cine]&&!$('wconnect')){
+   var link=document.createElement('link')
+   link.id='wconnect';link.rel='preconnect';link.href=providers[cine][1];document.head.appendChild(link)
+  }
+  active=true;box.style.display='block';window.lookoutPanel='waves';window.lookoutWind();document.body.classList.remove('art')
+  query='';searchTicket++;topRow=false;kind=Object.keys(historyMap).length?2:0
+  if(all.length||loading){filter();draw();return}
+  loading=true;draw()
+  var r=new XMLHttpRequest();r.open('GET',base+'/waves');r.timeout=65000
+  r.onloadend=function(){
+   try{var data=JSON.parse(r.responseText);all=(data.items||[]).concat(hits.filter(function(t){return !data.items.some(function(a){return a.path===t.path})}));historyMap=data.history||{}}catch(e){all=hits.slice()}
+   if(!query&&Object.keys(historyMap).length)kind=2
+   loading=false;if(!panel&&!frame&&!asking&&!paused){filter();draw()}if(!preview){var log=new XMLHttpRequest();log.open('POST',location.pathname);log.send(JSON.stringify({event:'wavesReady',total:all.length,frame:'sandbox' in document.createElement('iframe')}))}
+  };r.send()
+ }
+ var panel=false,rows=[],si=0,ep=1,inGrid=false,request=0,waiting=false,lastPath='',buttons=[],quiet=false
+ function series(){return items[index]&&items[index].path.indexOf('/tv/')===0}
+ function titleId(){return items[index].path.match(/\/(\d+)/)[1]}
+ function closePanel(){panel=false;request++;waiting=false;$('weps').style.display='none'}
+ function button(parent,label,style,click){
+  var b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=click;parent.appendChild(b)
+ }
+ function drawPanel(){
+  var ss=$('weseasons'),nums=$('wenums'),current=rows[si]
+  ss.textContent=nums.textContent=''
+  $('weheadTitle').textContent=cleanTitle(items[index])
+  $('wemeta').textContent=label().toUpperCase()
+  $('wehint').textContent=waiting?'Loading seasons…':'Couldn’t load seasons. OK to retry   ·   Back to return'
+  if(!current)return
+  $('wemeta').textContent='SEASON '+current.number+'   /   '+current.count+' EPISODES'
+  var start=Math.floor(si/6)*6
+  rows.slice(start,start+6).forEach(function(r,i){
+   button(ss,'Season '+r.number,si===start+i?(inGrid?'chosen':'wf'):'',function(){si=start+i;inGrid=true;ep=1;drawPanel()})
+  })
+  var first=Math.floor((ep-1)/6)*6+1
+  function add(n){
+   var b=document.createElement('button'),t=document.createElement('span'),detail=document.createElement('small')
+   b.className=ep===n?(inGrid?'wf':'chosen'):''
+   var d=info(items[index]),name=episodeName(current.number,n)
+   if(name&&d.imdb){
+    var img=document.createElement('img')
+    img.onerror=function(){img.style.display='none'}
+    img.src='https://episodes.metahub.space/'+d.imdb+'/'+current.number+'/'+n+'/w780.jpg'
+    b.appendChild(img)
+   }
+   t.textContent=name?n+'. '+name:'Episode '+n
+   detail.textContent=savedLabel(titleId(),current.number,n).replace(/^.*?· /,'')||(browsing&&si===playingSeason&&n===playingEpisode?'Playing':'')
+   t.appendChild(detail);b.appendChild(t);nums.appendChild(b)
+   b.onclick=function(){ep=n;inGrid=true;chooseEpisode()}
+  }
+  for(var n=first;n<first+6&&n<=current.count;n++)add(n)
+  $('wehint').textContent=inGrid?'↑ ↓ Episodes   ·   ← Seasons   ·   OK Play':'↑ ↓ Seasons   ·   → Episodes   ·   Back'
+ }
+ function openPanel(resume){
+  panel=true;$('weps').style.display='block'
+  function restore(){
+   var h=historyMap[titleId()]
+   if(h)rows.forEach(function(r,i){if(r.number===h.s){si=i;ep=Math.min(r.count,h.e);inGrid=true}})
+   drawPanel()
+   if(resume&&h&&rows[si]&&rows[si].number===h.s&&ep===h.e)defaultPlayer()
+  }
+  if(lastPath===items[index].path&&rows.length){restore();return}
+  lastPath=items[index].path;rows=[];si=0;ep=1;inGrid=false;waiting=true;drawPanel()
+  var ticket=++request,r=new XMLHttpRequest()
+  r.open('GET',base+'/waves/seasons/'+titleId());r.timeout=39000
+  r.onloadend=function(){
+   if(!panel||ticket!==request)return
+   waiting=false
+   try{rows=JSON.parse(r.responseText).rows||[]}catch(e){rows=[]}
+   restore()
+   if(!preview){var log=new XMLHttpRequest();log.open('POST',location.pathname);log.send(JSON.stringify({event:'wavesSeasons',count:rows.length}))}
+  };r.send()
+ }
+ function navigatePanel(k){
+  if(!rows.length){if(k===13&&!waiting)openPanel();return}
+  if(!inGrid){
+   var prev=si
+   if(k===38||k===40)si=Math.max(0,Math.min(rows.length-1,si+(k===38?-1:1)))
+   if(prev!==si)ep=1
+   if(k===39||k===13)inGrid=true
+  }else{
+   if(k===13)return chooseEpisode()
+   if(k===37)inGrid=false
+   else ep=Math.max(1,Math.min(rows[si].count,ep+({38:-1,40:1}[k]||0)))
+  }
+  drawPanel()
+ }
+ function retain(){
+  if(frame&&document.activeElement===frame){frame.blur();$('wplayer').focus()}
+ }
+ window.addEventListener('blur',function(){if(frame)setTimeout(retain,0)},true)
+ function closePlayer(){
+  $('wcaption').textContent='';box.classList.remove('drawer');settingsOpen=false;$('wsettings').style.display='none'
+  if(browsing){si=playingSeason;ep=playingEpisode;browsing=false}
+  flushTime();if(panel&&(frame||paused))drawPanel()
+  paused=false;optionsOpen=false;position=null;gotEvents=false;player.className='';$('wpause').style.display='none'
+  clearTimeout(notice);clearTimeout(deadline);clearTimeout(retryStart)
+  if(frame){var old=frame;frame=null;if(old.disconnect)old.disconnect();player.removeChild(old)}
+  asking=false;$('wprompt').style.display='none';player.style.display='none';quiet=false
+ }
+ function close(){closePlayer();closePanel();active=false;box.style.display='none';window.lookoutPanel='';window.lookoutWind()}
+ function back(){
+  if(settingsOpen)return hideSettings()
+  if(browsing)return leaveEpisodes()
+  if(typing)return hideKeyboard()
+  if(optionsOpen){optionsOpen=false;paintBar();return}
+  if(frame||paused)return startPlayer()
+  if(asking){closePlayer();if(!panel){if(kind===2&&!query)filter();$('wcards')._items=null;draw()}return}
+  if(panel){if(inGrid){inGrid=false;drawPanel()}else{closePanel();if(kind===2&&!query){filter();draw()}}return}
+  if(query){query='';filter();draw();return}
+  close()
+ }
+ var optionsOpen=false
+ function paintBar(){
+  quiet=false;player.className='';clearTimeout(notice)
+  buttons.forEach(function(b,i){b.classList.toggle('wf',choice===i&&(optionsOpen||asking||!hasControls()))})
+  if(asking){player.className='picking';return}
+  timeline()
+  if(settingsOpen)player.classList.add('withSettings')
+  if(paused||settingsOpen||optionsOpen)return
+  notice=setTimeout(function(){quiet=true;optionsOpen=false;player.className='quiet'},5500)
+ }
+ function play(fromHero){
+  if(!items.length){if(query&&searchFailed)searchTitles(query);else if(!query&&!all.length)open();return}
+  var h=historyMap[currentKey()],saved=h&&savedTime(currentKey(),h.s,h.e)
+  var resume=(fromHero||kind===2&&!query)&&saved&&!finished(saved)&&saved.watched>=3
+  if(series())return openPanel(resume)
+  defaultPlayer()
+ }
+ function relayRequest(data,done){
+  data.event='wavesRelay'
+  var req=new XMLHttpRequest()
+  req.open('POST',location.pathname);req.setRequestHeader('X-Lookout','waves');req.timeout=19000
+  if(done)req.onloadend=function(){
+   var result
+   try{result=JSON.parse(req.responseText)}catch(e){}
+   done(result||{})
+  }
+  req.send(JSON.stringify(data))
+ }
+ var ccWanted=false
+ try{ccWanted=localStorage.getItem('watchCC')==='on'}catch(e){}
+ function updateCC(){
+  var v=frame,enabled=!!(v&&v.cc&&ccWanted)
+  $('wcc').classList.toggle('enabled',enabled)
+  $('wcc').setAttribute('aria-pressed',String(enabled))
+  $('wcc').textContent=v&&v.ccLoading?'CC …':v&&v.ccMissing&&ccWanted?'CC ?':'CC'
+  if(settingsOpen)settings()
+  paintCC()
+ }
+ function paintCC(){
+  var text='',v=frame,cues=v&&v.cc,at=position&&position.watched
+  if(ccWanted&&cues&&at!=null){
+   var lo=0,hi=cues.length
+   while(lo<hi){
+    var mid=(lo+hi)>>1
+    if(cues[mid][0]<=at)lo=mid+1
+    else hi=mid
+   }
+   for(var i=lo-1;i>=0&&i>=lo-5;i--)if(cues[i][1]>at)text=cues[i][2]+(text?'\n'+text:'')
+  }
+  if($('wcaption').textContent!==text)$('wcaption').textContent=text
+ }
+ function toggleCC(){
+  if(!frame||!frame.requestCC)return
+  ccWanted=!!frame.ccMissing||!ccWanted
+  try{localStorage.setItem('watchCC',ccWanted?'on':'off')}catch(e){}
+  if(ccWanted)frame.requestCC()
+  updateCC()
+ }
+ $('wcc').onclick=toggleCC
+ function connectRelay(video,start,failed){
+  var id,closed=false,stream,reader,url,seekTarget=null,generation=0
+  function stop(){if(id)relayRequest({action:'stop',id:id})}
+  function reset(){
+   stream=null
+   if(reader){reader.cancel().catch(function(){});reader=null}
+   if(url){URL.revokeObjectURL(url);url=null}
+  }
+  video.disconnect=function(){
+   closed=true;stop();reset()
+   video.removeAttribute('src')
+  }
+  function error(){
+   if(closed)return
+   if(!confirmed)failed()
+   else if(!paused)warn('PC disconnected. Back for players.')
+  }
+  function load(result){
+   if(closed){stop();return}
+   if(!result.stream)return error()
+   reset()
+   var media=stream=new MediaSource()
+   video.rate=speed;video.baseTime=0;video.baseOffset=result.offset
+   video.ontimeupdate=function(){
+    if(stream!==media||paused||video.readyState<2||video.currentTime<=0)return
+    var watched=Math.min(result.duration,video.baseOffset+(video.currentTime-video.baseTime)*video.rate)
+    recordTime({watched:watched,duration:result.duration},false)
+   }
+   video.onended=function(){
+    if(stream!==media)return
+    if(video.baseOffset+(video.currentTime-video.baseTime)*video.rate<result.duration-3)return error()
+    recordTime({watched:result.duration,duration:result.duration},true)
+   }
+   media.onsourceopen=async function(){
+    try{
+     var buffer=media.addSourceBuffer(relayType)
+     var response=await fetch(base+'/waves/stream/'+result.stream)
+     if(stream!==media)return
+     if(!response.ok)throw Error()
+     var input=reader=response.body.getReader()
+     while(stream===media){
+      var chunk=await input.read()
+      if(stream!==media)return
+      if(chunk.done){media.endOfStream();return}
+      if(buffer.buffered.length&&video.currentTime-buffer.buffered.start(0)>40){
+       await new Promise(function(done,fail){
+        buffer.onupdateend=done;buffer.onerror=fail;buffer.remove(0,video.currentTime-15)
+       })
+      }
+      await new Promise(function(done,fail){
+       buffer.onupdateend=done;buffer.onerror=fail;buffer.appendBuffer(chunk.value)
+      })
+      // Some encoders leave a gap when resuming a paused recording.
+      var ranges=video.buffered
+      if(ranges.length>1&&video.readyState<3&&video.currentTime>=ranges.end(0)-0.2&&video.currentTime<ranges.start(1))video.currentTime=ranges.start(1)
+     }
+    }catch(e){if(stream===media)error()}
+   }
+   video.autoplay=!paused
+   video.src=url=URL.createObjectURL(media)
+  }
+  video.control=function(command,args){
+   if(command==='rate'){
+    video.baseOffset+=(video.currentTime-video.baseTime)*video.rate
+    video.baseTime=video.currentTime;video.rate=args[0]
+    relayRequest({action:'rate',id:id,target:args[0]},function(r){if(!r.ok)error()})
+    return
+   }
+   if(command==='seek'){seekTarget=args[0];return}
+   if(command==='play'&&seekTarget!==null){
+    var target=seekTarget;seekTarget=null
+    // Let the PC detach the previous stream before cancelling its HTTP reader.
+    stream=null
+    var ticket=++generation
+    relayRequest({action:'seek',id:id,target:target},function(r){if(ticket===generation)load(r)})
+    return
+   }
+   if(command==='pause')video.pause()
+   else video.play().catch(error)
+   relayRequest({action:command,id:id},function(result){if(!result.ok)error()})
+  }
+  video.requestCC=function(retry){
+   if(closed||!id||video.cc||video.ccLoading)return
+   video.ccMissing=false;video.ccLoading=true;updateCC()
+   relayRequest({action:'captions',id:id},function(result){
+    if(closed||frame!==video)return
+    video.ccLoading=false
+    if(result.ok&&result.cues&&result.cues.length){
+     video.cc=result.cues;video.ccSDH=result.sdh
+    }else if(!retry&&ccWanted){
+     video.ccLoading=true
+     setTimeout(function(){
+      if(closed||frame!==video)return
+      video.ccLoading=false
+      if(ccWanted)video.requestCC(true)
+      else updateCC()
+     },1000)
+    }else video.ccMissing=true
+    updateCC()
+   })
+  }
+  video.autoplay=true;video.onerror=error
+  speed=1
+  relayRequest({action:'start',quality:quality,path:items[index].path,season:atSeason(),episode:atEpisode(),start:start},function(result){
+   id=result.id;load(result)
+   if(frame===video&&ccWanted)video.requestCC()
+  })
+ }
+ function defaultPlayer(){
+  selected=preferred;originalMain4=true
+  startPlayer(true,undefined,true)
+ }
+ function startPlayer(now,from,automatic,retried){
+  closePlayer()
+  if(!providers.length){
+   player.style.display='block';$('wprompt').style.display='block'
+   $('wname').textContent='Watch providers not configured'
+   status('Add local providers.json in %LOCALAPPDATA%\\SmartCastHomeReturn\\waves')
+   buttons=[$('wexit')];choice=0;paintBar();return
+  }
+  var tv=series(),season=tv?rows[si].number:0
+  var url=playerUrl(tv,titleId(),season,ep)
+  var flowFirst=!!items[index].flow
+  if(fallbackIdx>=0&&selected===fallbackIdx&&originalMain4&&(retried?!flowFirst:flowFirst))url=url.replace('primaryColor=0278fd','primaryColor=FF0000')
+  var saved=savedTime(currentKey(),season,atEpisode())
+  var start=typeof from==='number'?from:saved&&!finished(saved)?Math.floor(saved.watched):0
+  if(cine>=0&&selected===cine&&start>0)url+='&t='+start
+  if(fallbackIdx>=0&&selected===fallbackIdx&&(start>0||from===0))url+='&startAt='+start
+  var hasNext=tv&&(ep<rows[si].count||si+1<rows.length)
+  $('wmark').style.display=tv?'inline-block':'none'
+  asking=now!==true
+  $('wnext').style.display=hasNext&&!asking?'inline-block':'none'
+  $('wwatch').style.display=asking?'none':'inline-block'
+  $('wretry').textContent=fallbackIdx>=0&&selected===fallbackIdx&&!originalMain4?'Use original':'Players'
+  $('wretry').style.display=asking?'none':'inline-block'
+  var controls=!asking&&hasControls()
+  ;['wtoggle','wminus','wplus'].forEach(function(id){$(id).style.display=controls?'inline-block':'none'})
+  $('wepisode').style.display=tv&&!asking?'inline-block':'none'
+  buttons=controls?[$('wtoggle'),$('wminus'),$('wplus')]:[]
+  if(tv&&!asking)buttons.push($('wepisode'))
+  if(asking){
+   var grid=$('wproviders');grid.textContent=''
+   var regular=cine>=0?providers.slice(0,cine):providers
+   regular.forEach(function(p,i){
+    button(grid,p[0],'',function(){selected=i;originalMain4=true;startPlayer(true)})
+    buttons.push(grid.lastChild)
+   })
+  }else if(hasNext)buttons.push($('wnext'))
+  $('wwatch').style.display=$('wretry').style.display='none'
+  $('wsettingsBtn').style.display=asking?'none':'inline-block'
+  if(!asking)buttons.push($('wsettingsBtn'))
+  var supportsCC=!asking&&cine>=0&&selected===cine&&useRelay
+  $('wcc').style.display=supportsCC?'inline-block':'none'
+  if(supportsCC)buttons.push($('wcc'))
+  $('wmark').style.display=tv&&asking?'inline-block':'none'
+  if(tv&&asking)buttons.push($('wmark'))
+  $('wcine').style.display=asking&&cine>=0&&(canUseCine||useRelay)?'inline-block':'none'
+  if(asking&&cine>=0&&(canUseCine||useRelay))buttons.push($('wcine'))
+  $('wnoCC').style.display=asking&&fallbackIdx>=0?'inline-block':'none'
+  if(asking&&fallbackIdx>=0)buttons.push($('wnoCC'))
+  buttons.push($('wexit'))
+  choice=asking?selected:0
+  if(asking){
+   $('wprompt').style.display='block'
+   $('wname').textContent=items[index].title
+   player.style.display='block';player.tabIndex=-1;player.focus()
+   status(start?'Resume at '+timeLabel(start)+'   ·   OK to play':'Arrows to move   ·   OK to select');paintBar();return
+  }
+  paintBar()
+  var relay=cine>=0&&selected===cine&&useRelay
+  var f=document.createElement(relay?'video':'iframe')
+  if(cine>=0&&selected===cine&&!relay)f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation')
+  frame=f
+
+  f.setAttribute('allow','autoplay; encrypted-media')
+  f.setAttribute('referrerpolicy','no-referrer');f.tabIndex=-1
+  f.title=items[index].title
+  confirmed=false
+  function failed(){
+   if(frame!==f||confirmed||paused||(!relay&&optionsOpen)||document.hidden)return
+   if(automatic&&cine>=0&&selected===cine&&fallbackIdx>=0){
+    selected=fallbackIdx;startPlayer(true,start,true)
+    status('Trying '+providers[fallbackIdx][0]+'…')
+   }else if(automatic&&!retried&&(!position||position.watched===0)){
+    startPlayer(true,start,true,true)
+    status('Retrying playback…')
+   }else warn('No playback yet. Back for players.')
+  }
+  f.onload=retain;f.onerror=failed;if(!relay)f.src=url
+  // Fallback player can take up to 45 seconds to emit its first clock update on TVs.
+  if(automatic)retryStart=setTimeout(failed,cine>=0&&selected===cine?20000:75000)
+  status(hasControls()&&start?'Resuming at '+timeLabel(start)+'…':hasControls()?'OK pause   ·   ← → 10s   ·   ↑ Options':'OK for players   ·   Back to return')
+  deadline=setTimeout(function(){
+   if(frame===f&&!confirmed){choice=0;paintBar();status((cine>=0&&selected===cine)||(fallbackIdx>=0&&selected===fallbackIdx&&originalMain4)?'Waiting for playback… Back for players':fallbackIdx>=0&&selected===fallbackIdx?'Stuck? ↑ then OK for original.':'No video? Back for players.')}
+  },15000)
+  player.style.display='block';player.tabIndex=-1;player.focus()
+
+  player.insertBefore(f,$('wbar'))
+  if(relay){connectRelay(f,start,failed);updateCC()}
+ }
+ var settingsOpen=false,settingIndex=0,quality='1080',speed=1
+ function hideSettings(){
+  settingsOpen=false;$('wsettings').style.display='none';optionsOpen=false;paintBar()
+ }
+ function settings(){
+  settingsOpen=true;optionsOpen=false;clearTimeout(notice);player.classList.add('withSettings')
+  var el=$('wsettings');el.style.display='block';el.innerHTML='<b>Playback settings</b>'
+  var n=0
+  function option(name,click){button(el,name,n++===settingIndex?'wf':'',click)}
+  if(frame&&frame.requestCC){
+   var state=!ccWanted?'Off':frame.ccLoading?'Loading…':frame.ccMissing?'Unavailable · Retry':frame.cc?(frame.ccSDH?'English SDH':'English'):'Waiting for video'
+   option('Closed captions   ·   '+state,toggleCC)
+  }
+  option('Player   ·   '+label(),function(){hideSettings();$('wretry').click()})
+  if(frame&&frame.control){
+   option('Speed   ·   '+speed+'×',function(){
+    var rates=[1,1.25,1.5,0.75]
+    speed=rates[(rates.indexOf(speed)+1)%rates.length];frame.control('rate',[speed]);settings()
+   })
+   option('Quality   ·   '+(quality==='1080'?'Prefer 1080p':'Prefer 720p')+'   ·   Restart',function(){
+    quality=quality==='1080'?'720':'1080';hideSettings()
+    startPlayer(true,position?Math.floor(position.watched):undefined,true)
+   })
+  }
+  if(panel&&frame)option('Save episode',function(){hideSettings();$('wmark').click()})
+  option('Hide controls',function(){hideSettings();if(!paused)$('wwatch').click()})
+  option('Back',hideSettings)
+  el.querySelector('.wf').focus({preventScroll:true})
+ }
+ $('wsettingsBtn').onclick=function(){settingIndex=0;settings()}
+ $('wwatch').onclick=function(){clearTimeout(notice);quiet=true;optionsOpen=false;player.className='quiet'}
+ $('wmark').onclick=function(){
+  if((!asking&&!frame)||!panel)return
+  flushTime();savePlace();status(preview?'Preview only':'Saving episode…');paintBar()
+ }
+
+ $('wretry').onclick=function(){
+  if(fallbackIdx>=0&&selected===fallbackIdx&&!originalMain4){originalMain4=true;startPlayer(true);return}
+  startPlayer()
+ }
+ $('wcine').onclick=defaultPlayer
+ $('wnoCC').onclick=function(){if(fallbackIdx>=0){selected=fallbackIdx;originalMain4=false;startPlayer(true)}}
+ $('wnext').onclick=function(){
+  if(!series()||!panel)return
+  closePlayer()
+  if(ep<rows[si].count)ep++
+  else if(si+1<rows.length){si++;ep=1}else return
+  drawPanel();defaultPlayer()
+ }
+
+ var typing=false,draft='',cursor=0
+ var letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').concat(['Space','Delete','Clear','Search'])
+ function paintKeyboard(){
+  $('wtyped').textContent=draft||'Search movies and series'
+  var keys=$('wkeys').children
+  for(var i=0;i<keys.length;i++)keys[i].className=i===cursor?'wf':''
+ }
+ function hideKeyboard(){typing=false;$('wkeyboard').style.display='none'}
+ function typeKey(i){
+  cursor=i
+  if(i===39){
+   if(draft.trim()){hideKeyboard();searchTitles(draft)}
+   return
+  }
+  if(i===38)draft=''
+  else if(i===37)draft=draft.slice(0,-1)
+  else if(draft.length<50)draft+=i===36?' ':letters[i]
+  paintKeyboard()
+ }
+ function keyboard(){
+  typing=true;cursor=0;draft=query
+  if(!$('wkeys').children.length)letters.forEach(function(c,i){
+   button($('wkeys'),c,'',function(){typeKey(i)})
+  })
+  $('wkeyboard').style.display='block';paintKeyboard()
+ }
+ function moveKey(k){
+  if(k===13)return typeKey(cursor)
+  var col=cursor%10
+  if(k===37)cursor+=col===0?9:-1
+  if(k===39)cursor+=col===9?-9:1
+  if(k===38||k===40)cursor=(cursor+(k===38?30:10))%40
+  paintKeyboard()
+ }
+
+ function choose(i){if(i===3)return keyboard();if(i===4)return close();kind=tab=i;topRow=false;query='';filter();draw()}
+ for(var z=0;z<tabs.length;z++)(function(i){tabs[i].onclick=function(){choose(i)}})(z)
+ $('wexit').onclick=closePlayer
+ function command(m){
+  if(m.action==='open'){closePlayer();closePanel();open()}
+  else if(active&&m.action==='back')back()
+
+  else if(active&&m.action==='filter'){closePlayer();closePanel();hideKeyboard();searchTitles(m.q)}
+ }
+ window.lookoutWaves={open:open,command:command}
+ window.addEventListener('keydown',function(e){
+  if(!active)return
+  var k=e.keyCode||e.which
+  e.preventDefault();e.stopImmediatePropagation()
+  if(k===8||k===27||k===461||k===10009){if(!e.repeat)back();return}
+  if(settingsOpen){
+   var controls=$('wsettings').querySelectorAll('button')
+   if(k===13&&!e.repeat)controls[settingIndex].click()
+   else if(k===38||k===40){settingIndex=Math.max(0,Math.min(controls.length-1,settingIndex+(k===38?-1:1)));settings()}
+   return
+  }
+  if(browsing){if(!e.repeat||k!==13)navigatePanel(k);return}
+  if(typing){if(!e.repeat||k!==13)moveKey(k);return}
+  var toggle=k===13||k===32||k===179||k===415||k===19||e.key==='MediaPlayPause'
+  var delta=k===37||k===412?-10:k===39||k===417?10:0
+  if((frame||paused)&&k===40){if(!e.repeat)$('wsettingsBtn').click();return}
+  if(frame&&frame.requestCC&&!e.repeat&&(k===67||e.key==='ClosedCaptionToggle')){if(!e.repeat)toggleCC();return}
+  if((frame||paused)&&hasControls()&&k===38){
+   if(e.repeat)return
+   optionsOpen=!optionsOpen;choice=optionsOpen&&panel?3:0;paintBar()
+   status(optionsOpen?'← → Options   ·   OK to select':'OK pause   ·   ↓ Settings');return
+  }
+  if(optionsOpen&&(frame||paused)&&(k===13||k===37||k===39)){
+   if(k===13){if(!e.repeat){optionsOpen=false;buttons[choice].click()}return}
+   choice=Math.max(0,Math.min(buttons.length-1,choice+(k===37?-1:1)));paintBar();return
+  }
+  if(paused){
+   if(delta)transport(delta)
+   else if(toggle&&!e.repeat&&k!==19)resume()
+   return
+  }
+  if(frame&&hasControls()){
+   if(!optionsOpen||k===412||k===417||k===179||k===19||k===32){
+    if(delta){transport(delta);return}
+    if(toggle&&!e.repeat){if(k!==415)transport(0);return}
+   }
+  }
+  if(frame||asking){
+   if(quiet){choice=0;paintBar();return}
+   if(asking&&k===40)choice=choice<4?choice+4:Math.max(choice,Math.min(8,buttons.length-1))
+   if(asking&&k===38)choice=choice>=8?4+choice%4:choice>=4?choice-4:choice
+   if(k===37||k===39)choice=Math.max(0,Math.min(buttons.length-1,choice+(k===37?-1:1)))
+   if(k===13&&!e.repeat&&!quiet){buttons[choice].click();return}
+   paintBar();return
+  }
+  if(panel){if(!e.repeat||k!==13)navigatePanel(k);return}
+  if(k===13){
+   if(!e.repeat){if(topRow)choose(tab);else if(heroFocus&&action)saveList();else play(heroFocus)}
+   return
+  }
+  if(topRow){
+   if(k===40){topRow=false;heroFocus=!!items.length;action=0}
+   else if(k===37||k===39)tab=order[Math.max(0,Math.min(order.length-1,order.indexOf(tab)+(k===37?-1:1)))]
+  }else if(heroFocus){
+   if(k===40)heroFocus=false
+   if(k===37||k===39)action=k===39?1:0
+   if(k===38){heroFocus=false;topRow=true;tab=query?3:kind}
+  }else if(k===38&&index<4){heroFocus=!!items.length;action=0;topRow=!heroFocus;tab=query?3:kind}
+  else if(items.length)index=Math.min(items.length-1,Math.max(0,index+({37:-1,39:1,38:-4,40:4}[k]||0)))
+  draw()
+ },true)
+ window.addEventListener('pagehide',function(){if(frame&&frame.disconnect)closePlayer();else flushTime()})
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&frame)closePlayer()})
+})()
+</script>
+
+

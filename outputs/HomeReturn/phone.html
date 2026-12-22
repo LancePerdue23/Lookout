@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Lookout Remote</title>
+<style>
+/* Colours come from the TV wallpaper (see theme() below); these are the fallbacks */
+:root{--bg1:#070d18;--bg2:#13233a;--acc:#5fd0ff;--acc2:#4fe0b5;--ink:#eef6ff;--dim:#9fb3c6;--line:rgba(95,208,255,.32);--card:rgba(12,24,40,.72);--glow:rgba(95,208,255,.22);--on:#070d18;--acct:#5fd0ff} /* --on: text on an accent button; --acct: accent light enough to read as text */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+body{color:var(--ink);user-select:none;-webkit-user-select:none;overflow-x:hidden;transition:background .6s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+input{font:inherit;color:var(--ink);width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);outline:none}
+input::placeholder{color:var(--dim)}
+.hide{display:none!important}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}.dot.on{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+
+/* ================= Console layout ================= */
+body.console{background:radial-gradient(ellipse at 8% 108%,var(--glow),transparent 55%),radial-gradient(ellipse at 96% -6%,var(--glow),transparent 50%),linear-gradient(var(--bg1),var(--bg2)) fixed;font:14px/1.35 ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+#console{min-height:100vh;min-height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom))}
+[data-tab=remote]{flex:1;display:flex;flex-direction:column}
+.c-top{display:flex;justify-content:space-between;align-items:center;letter-spacing:2px;font-size:12px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:5px 11px;background:var(--card)}
+.gear{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;margin-left:8px}
+.c-card{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.c-now{margin-top:14px;padding:12px 14px}
+.c-now small{display:block;color:var(--dim);font-size:11px;letter-spacing:1.5px}.c-now b{display:block;font-weight:normal;font-size:18px;margin:2px 0}.c-now .walltxt{letter-spacing:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-h{font-size:11px;letter-spacing:2px;color:var(--acct);margin:22px 2px 10px}
+.ring{position:relative;width:min(300px,76vw,44vh);aspect-ratio:1;margin:auto;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 0 30px var(--glow)}
+.ring .w{position:absolute;display:flex;align-items:center;justify-content:center;color:var(--acct);width:34%;height:34%;border-radius:50%}
+.ring .w.down,.c-btn.down,.gp-b.down{background:var(--glow)}
+.ring .u{top:0;left:33%}.ring .d{bottom:0;left:33%}.ring .l{left:0;top:33%}.ring .r{right:0;top:33%}
+.ring .ok{position:absolute;inset:28%;border-radius:50%;background:var(--bg2);border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;letter-spacing:2px;box-shadow:0 0 18px var(--glow)}
+.ring .ok.down{background:var(--acc);color:var(--on)}
+.ring .w svg{width:28px;height:28px}
+.c-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.c-btn{height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px}.c-btn svg{width:18px;height:18px}
+.c-btn.now{border-color:var(--acct);color:var(--acct)}
+.rocker{display:flex;margin-top:12px;height:56px;overflow:hidden}
+.rocker button{flex:1;display:flex;align-items:center;justify-content:center;font-size:22px}
+.rocker button.down{background:var(--glow)}
+.rocker .mid{flex:1.3;border-left:1px solid var(--line);border-right:1px solid var(--line);flex-direction:column;font-size:11px;color:var(--dim);letter-spacing:1px}
+.rocker .mid b{font-weight:normal;font-size:20px;color:var(--ink);line-height:1.1}
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c-grid .c-btn{height:62px;font-size:14px}.c-grid button{touch-action:manipulation}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;border:1px solid var(--line);border-radius:22px;background:var(--bg1);padding:8px 0;font-size:11px;letter-spacing:1px;z-index:3;max-width:524px;margin:auto}
+.tabs button{flex:1;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.tabs button.sel{color:var(--acct)}
+/* Console Doom gamepad */
+#gp{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 120%,var(--glow),transparent 60%),linear-gradient(var(--bg1),var(--bg2))}
+.stick{width:min(170px,42vw);aspect-ratio:1;border-radius:50%;background:var(--card);border:1px solid var(--line);position:relative;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:var(--bg2);border:1px solid var(--acc);box-shadow:0 0 16px var(--glow);pointer-events:none}
+.gp-mid{text-align:center;color:var(--dim);font-size:11px;letter-spacing:2px}
+.wp{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.wp button,.gp-s{min-width:32px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;padding:0 9px}
+.wp button.down,.gp-s.down{border-color:var(--acc);color:var(--acc)}
+.gp-small{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.gp-act{position:relative;width:min(220px,48vw);aspect-ratio:1.05}
+.gp-b{position:absolute;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:1px}
+.gp-b.fire{width:48%;height:46%;right:0;bottom:6%;background:var(--acc);color:var(--on);border:0;font-weight:bold;font-size:15px;box-shadow:0 0 26px var(--glow)}
+.gp-b.fire.down{filter:brightness(1.3);background:var(--acc)}
+.gp-b.use{width:30%;height:28%;right:52%;bottom:0}.gp-b.run{width:30%;height:28%;right:8%;top:6%}.gp-b.sl{width:25%;height:24%;left:0;top:24%}.gp-b.sr{width:25%;height:24%;left:30%;top:2%}
+#gp .gp-type{width:100%;max-width:240px;margin:10px auto 0}#gp .gp-type input{padding:8px 10px;font-size:12px}
+.gp-hint{width:100%;text-align:center;color:var(--dim);font-size:11px;letter-spacing:1px}
+@media (orientation:portrait){#gp{align-content:center;gap:24px 0}.gp-mid{order:-1;width:100%}}
+@media (orientation:landscape){#gp{flex-wrap:nowrap;gap:10px}.gp-mid{min-width:0}.gp-hint{display:none}}
+
+/* ================= Ambient layout ================= */
+body.ambient{background:var(--bg1);font:15px/1.35 'Segoe UI',system-ui,-apple-system,sans-serif}
+#abg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.15);transform:scale(1.08);z-index:0}
+#abg:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.3) 50%,rgba(0,0,0,.6))}
+#ambient{position:relative;z-index:1;min-height:100vh;min-height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom))}
+.a-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.a-top>div{min-width:0}.a-top>span{flex:none}
+.a-top h1{margin:0;font-size:28px;font-weight:650;letter-spacing:-.4px;line-height:1.1}.a-top small{display:block;font-size:13px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glass{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.24)}
+.pill{border-radius:20px;padding:6px 12px;font-size:12px}
+.a-gear{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-left:8px}
+.a-lab{margin:20px 0 9px;font-size:13px;font-weight:600;opacity:.85}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 20px;margin:0 -20px;padding:0 20px 6px;min-height:78px;scrollbar-width:none}.car::-webkit-scrollbar{display:none}
+.tile{flex:none;width:112px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;scroll-snap-align:start;box-shadow:0 6px 16px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1) inset;touch-action:pan-x;transition:transform .15s}
+.tile.down{transform:scale(.94)}
+.app svg{font-family:Arial,sans-serif;width:92px;height:auto;stroke:none}.app img{width:72px;display:block}
+.tpad{margin-top:14px;flex:1;min-height:170px;max-height:440px;border-radius:30px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;touch-action:none;overflow:hidden}
+.tpad b{font-weight:600;font-size:16px}.tpad small{opacity:.8;font-size:13px;margin-top:3px}
+.tpad svg{position:absolute;opacity:.45}.tpad svg:nth-of-type(1){top:14px}.tpad svg:nth-of-type(2){bottom:14px}.tpad svg:nth-of-type(3){left:14px}.tpad svg:nth-of-type(4){right:14px}
+.finger{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),transparent 70%);pointer-events:none;opacity:0;transition:opacity .2s}
+.tpad.touch .finger{opacity:1}
+.a-row{display:flex;gap:10px;margin-top:12px}.a-row button{flex:1;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}.a-row svg{width:18px;height:18px}
+.a-row button.down{background:rgba(255,255,255,.3)}
+.a-row .now,.short .now{background:rgba(255,255,255,.9);color:#10131a}
+.slider{margin-top:12px;height:56px;border-radius:28px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.28);touch-action:none}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.26);pointer-events:none;transition:width .15s}
+.slider button{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+.slider button.down{background:rgba(255,255,255,.2)}.slider span{position:relative;font-size:14px;pointer-events:none}.slider b{display:inline-block;min-width:28px;font-size:16px;text-align:left;margin-left:4px;font-variant-numeric:tabular-nums}
+.short{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.short button{height:62px;border-radius:18px;background:rgba(0,0,0,.28);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.short button.down{background:rgba(255,255,255,.3)}
+/* shown in both layouts while the TV cannot be reached */
+.net{margin-top:14px;padding:12px 12px 12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.net b,.net small{display:block}.net small{color:var(--dim);font-size:12px;margin-top:2px}.net button{flex:none;height:44px;padding:0 18px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:600}
+/* Ambient Doom */
+#adoom{position:fixed;inset:0;z-index:4;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(170deg,var(--bg2),var(--bg1) 75%);display:flex;flex-direction:column}
+.a-hud{display:flex;justify-content:space-between;align-items:center}.a-hud b{letter-spacing:4px;color:var(--acct);font-size:13px}
+.a-hud button{padding:8px 14px;border-radius:14px;font-size:12px}
+.dpad{flex:1;min-height:180px;margin-top:14px;border-radius:30px;border:1.5px dashed var(--line);background:rgba(255,255,255,.05);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;font-size:12px;color:var(--dim);touch-action:none}
+.dpad .knob{display:none}.dpad.touch .knob{display:block}
+.a-fire{margin-top:14px;height:88px;border-radius:30px;background:var(--acc);color:var(--on);font-size:20px;letter-spacing:6px;font-weight:700;box-shadow:0 10px 30px var(--glow)}
+.a-fire.down{filter:brightness(1.25);transform:scale(.98)}
+.a-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.a-g button{height:46px;border-radius:16px;background:rgba(255,255,255,.1);font-size:13px}.a-g button.down{background:rgba(255,255,255,.28)}
+#adoom .wp button{flex:1;border:0;background:rgba(255,255,255,.08);border-radius:12px;height:36px}
+#adoom .wp button.down{background:var(--acc);color:var(--on)}
+#adoom input{margin-top:4px;padding:9px 12px;font-size:13px}
+
+/* ================= Sheets: settings, setup, Watch ================= */
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;animation:fade .2s}
+.sheet .in{width:100%;max-width:560px;margin:0 auto;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg2);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:0 20px calc(24px + env(safe-area-inset-bottom));font:15px/1.4 'Segoe UI',system-ui,sans-serif;color:var(--ink);animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0}}@keyframes rise{from{transform:translateY(60px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sheet header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -20px;padding:14px 12px 10px 20px;background:var(--bg2)}
+.sheet h2{margin:0;font-size:20px;font-weight:650}.sheet header button{height:44px;padding:0 10px;color:var(--acct);font-weight:600}
+.sheet h3{margin:26px 0 10px;font-size:15px;font-weight:600}
+.sheet p{margin:8px 0;color:var(--dim);font-size:13px}.sheet p:empty{display:none}
+.sheet button{touch-action:manipulation}.sheet [data-k]{touch-action:none}
+.sheet label{display:block;margin-top:14px;font-size:13px;color:var(--dim)}
+.sheet input,.sheet select{width:100%;height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg1);color:var(--ink);font:16px 'Segoe UI',system-ui,sans-serif;margin-top:6px}
+.sheet select{-webkit-appearance:none;appearance:none;padding-right:40px;text-overflow:ellipsis;background:var(--bg1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aab' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/20px no-repeat}
+.sheet .close{margin-top:10px;width:100%;min-height:48px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sheet .ghost{background:none;border:1px solid var(--line);color:var(--ink)}.sheet .close.down{filter:brightness(1.25)}
+.sheet .danger{color:#ff9d8e}.sheet button:disabled,.sheet .off{opacity:.4;pointer-events:none}
+.sheet .side{display:flex;gap:8px;align-items:flex-end}.sheet .side .close{width:auto;margin:0;padding:0 18px;height:48px}
+.group{border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(0,0,0,.18)}.group+.group{margin-top:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:1.5px solid var(--line);border-radius:18px;padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;background:rgba(0,0,0,.18)}
+.opt.sel{border-color:var(--acct);box-shadow:0 0 0 1px var(--acct) inset}
+.opt i{align-self:stretch;flex:none;height:84px;border-radius:12px;margin-bottom:10px}
+.opt b{display:block;font-size:15px}.opt span{font-size:13px;color:var(--dim)}
+</style></head><body class="ambient">
+
+<!-- ============ Console ============ -->
+<div id="console">
+ <div class="c-top"><span>LOOKOUT</span><span style="display:flex;align-items:center"><span class="chip"><span class="dot"></span><span class="link">Connecting</span></span><button class="gear" data-open aria-label="Settings"><svg data-i="gear"></svg></button></span></div>
+ <div class="net hide" role="status"><div><b class="nettxt"></b><small class="nethint"></small></div><button data-retry>Retry</button></div>
+ <section data-tab="remote">
+  <div class="c-card c-now"><div><small>ON THE TV</small><b class="nowtxt">Lookout home</b><small class="walltxt"></small></div></div>
+  <div class="ring"><button class="w u" data-k="38" aria-label="Up"><svg data-i="up"></svg></button><button class="w d" data-k="40" aria-label="Down"><svg data-i="down"></svg></button><button class="w l" data-k="37" aria-label="Left"><svg data-i="left"></svg></button><button class="w r" data-k="39" aria-label="Right"><svg data-i="right"></svg></button><button class="ok" data-k="13">OK</button></div>
+  <div class="c-row"><button class="c-btn" data-k="8"><svg data-i="back"></svg>Back</button><button class="c-btn" data-m="dash" data-k="55"><svg data-i="dash"></svg>Dash</button><button class="c-btn" data-m="night" data-k="56"><svg data-i="night"></svg>Night</button></div>
+  <div class="c-card rocker"><button data-v="down" aria-label="Volume down">&minus;</button><button class="mid" data-v="mute"><b class="lvl">&ndash;</b>TAP TO MUTE</button><button data-v="up" aria-label="Volume up">+</button></div>
+ </section>
+ <section data-tab="apps" class="hide">
+  <div class="c-h">YOUR APPS</div><div class="c-grid" id="c-apps"></div>
+  <button class="c-btn" data-waves style="width:100%;margin-top:10px;color:#6cebd9"><svg data-i="play"></svg>Watch</button>
+  <div class="c-h">INPUTS</div><div class="c-grid"><button class="c-btn" data-app="HDMI 1"><svg data-i="hdmi"></svg>HDMI 1</button><button class="c-btn" data-app="HDMI 2"><svg data-i="hdmi"></svg>HDMI 2</button></div>
+ </section>
+ <section data-tab="screens" class="hide">
+  <div class="c-h">LOOKOUT SCREENS</div>
+  <div class="c-grid"><button class="c-btn" data-m="dash" data-k="55"><svg data-i="dash"></svg>Dashboard</button><button class="c-btn" data-m="night" data-k="56"><svg data-i="night"></svg>Night clock</button><button class="c-btn" data-k="48"><svg data-i="art"></svg>Art mode</button><button class="c-btn" data-m="ai" data-k="53"><svg data-i="ai"></svg>AI</button></div>
+  <div class="c-h">TYPE TO THE TV</div><input class="type" placeholder="Letters and numbers go to the TV" autocomplete="off" autocapitalize="off" spellcheck="false">
+ </section>
+ <nav class="tabs"><button data-go="remote" class="sel"><svg data-i="remote"></svg>Remote</button><button data-go="apps"><svg data-i="grid"></svg>Apps</button><button data-go="screens"><svg data-i="tv"></svg>Screens</button></nav>
+ <div id="gp" class="hide">
+  <div class="stick" id="stick"><div class="knob"></div></div>
+  <div class="gp-mid">DOOM
+   <div class="wp"><button data-k="49">1</button><button data-k="50">2</button><button data-k="51">3</button><button data-k="52">4</button><button data-k="53">5</button><button data-k="54">6</button><button data-k="55">7</button></div>
+   <div class="gp-small"><button class="gp-s" data-k="9">Map</button><button class="gp-s" data-k="27">Menu</button><button class="gp-s" data-k="13">Enter</button><button class="gp-s" data-k="57">Exit</button></div>
+   <div class="gp-type"><input class="type" placeholder="Type (cheats)" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  </div>
+  <div class="gp-act"><button class="gp-b sl" data-k="188">&lsaquo; S</button><button class="gp-b sr" data-k="190">S &rsaquo;</button><button class="gp-b run" data-k="16">RUN</button><button class="gp-b use" data-k="32">USE</button><button class="gp-b fire" data-k="17">FIRE</button></div>
+  <div class="gp-hint">Turn your phone sideways for more room</div>
+ </div>
+</div>
+
+<!-- ============ Ambient ============ -->
+<div id="abg" class="hide"></div>
+<div id="ambient" class="hide">
+ <div class="a-top"><div><h1 class="where2">Home</h1><small><span class="walltxt"></span></small></div><span style="display:flex;align-items:center"><span class="glass pill"><span class="dot"></span><span class="link">Connecting</span></span><button class="glass a-gear" data-open aria-label="Settings"><svg data-i="gear"></svg></button></span></div>
+ <div class="net hide" role="status"><div><b class="nettxt"></b><small class="nethint"></small></div><button data-retry>Retry</button></div>
+ <div class="a-lab">Apps</div><div class="car" id="a-apps"></div>
+ <div class="glass tpad" id="tpad"><div class="finger"></div><svg data-i="up"></svg><svg data-i="down"></svg><svg data-i="left"></svg><svg data-i="right"></svg><b>Swipe to move</b><small>Tap to select</small></div>
+ <div class="a-row"><button class="glass" data-k="8"><svg data-i="back"></svg>Back</button><button class="glass" data-m="dash" data-k="55"><svg data-i="dash"></svg>Dashboard</button><button class="glass" data-m="night" data-k="56"><svg data-i="night"></svg>Night</button></div>
+ <div class="slider" id="slider"><div class="fill"></div><button data-v="down" aria-label="Volume down"><svg data-i="volm"></svg></button><span>Volume<b class="lvl">&ndash;</b></span><button data-v="up" aria-label="Volume up"><svg data-i="volp"></svg></button></div>
+ <div class="short"><button data-waves style="color:#6cebd9"><svg data-i="play"></svg>Watch</button><button data-v="mute"><svg data-i="mute"></svg>Mute</button><button data-k="48"><svg data-i="art"></svg>Art</button><button data-m="ai" data-k="53"><svg data-i="ai"></svg>AI</button><button data-app="HDMI 1"><svg data-i="hdmi"></svg>HDMI 1</button><button data-app="HDMI 2"><svg data-i="hdmi"></svg>HDMI 2</button></div>
+ <div id="adoom" class="hide">
+  <div class="a-hud"><b>DOOM</b><button class="glass" data-k="57">Exit</button></div>
+  <div class="dpad" id="dpad"><div class="knob"></div>Drag to walk and turn</div>
+  <button class="a-fire" data-k="17">FIRE</button>
+  <div class="a-g"><button data-k="188">Strafe L</button><button data-k="32">Use</button><button data-k="190">Strafe R</button><button data-k="16">Run</button><button data-k="9">Map</button><button data-k="27">Menu</button></div>
+  <div class="wp"><button data-k="49">1</button><button data-k="50">2</button><button data-k="51">3</button><button data-k="52">4</button><button data-k="53">5</button><button data-k="54">6</button><button data-k="55">7</button></div>
+  <input class="type" placeholder="Type (cheats)" autocomplete="off" autocapitalize="off" spellcheck="false">
+ </div>
+</div>
+
+<!-- ============ Watch (Codex) ============ -->
+<div id="wsheet" class="hide sheet" role="dialog" aria-modal="true" aria-label="Watch"><div class="in">
+ <header><h2>Watch</h2><button data-wclose>Hide</button></header><p id="wavesHelp" role="status">Use the arrows and OK on the remote.</p>
+ <form id="wavesFilter" class="side"><input id="wavesQuery" type="search" maxlength="50" placeholder="Movies and series" aria-label="Search Watch"><button class="close">Search</button></form>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:8px;margin-top:8px">
+ <button class="close ghost" id="wavesBack">Back</button><button class="close ghost" aria-label="Up" data-k="38"><svg data-i="up"></svg></button><span></span>
+ <button class="close ghost" aria-label="Left" data-k="37"><svg data-i="left"></svg></button><button class="close" data-k="13">OK</button><button class="close ghost" aria-label="Right" data-k="39"><svg data-i="right"></svg></button>
+ <span></span><button class="close ghost" aria-label="Down" data-k="40"><svg data-i="down"></svg></button>
+ </div>
+</div></div>
+
+<!-- ============ Settings ============ -->
+<div id="sheet" class="hide sheet" role="dialog" aria-modal="true" aria-label="Settings"><div class="in">
+ <header><h2>Settings</h2><button data-close>Done</button></header>
+ <h3 style="margin-top:6px">Layout</h3>
+ <div class="opts">
+  <button class="opt" data-layout="ambient"><i id="pv-a"></i><b>Ambient</b><span>Touchpad and volume slider</span></button>
+  <button class="opt" data-layout="console"><i id="pv-c"></i><b>Console</b><span>Round D-pad and tabs</span></button>
+ </div>
+ <p>The remote takes its colours from the TV wallpaper.</p>
+ <!--MORE SETTINGS-->
+</div></div>
+
+<script>
+var code=location.pathname.split('/')[1],api='/'+code,q=Promise.resolve(),mode='',wallName=null,appList='',fails=0,LOGOS=/*LOGOS*/{}
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var ICONS={up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',
+ back:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',hdmi:'<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 16v2h10v-2"/>',
+ gear:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/>',
+ dash:'<path d="M4 18a9 9 0 1116 0"/><path d="M12 16l4-6"/>',night:'<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/>',
+ art:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/>',ai:'<path d="M12 3l2 6.5 6 2.5-6 2.5L12 21l-2-6.5L4 12l6-2.5z"/>',
+ play:'<path d="M7 4l12 8-12 8z"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 10l4 4M21 10l-4 4"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+ remote:'<rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M12 14v.01M12 17.5v.01"/>',
+ grid:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+ volm:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 12h4"/>',volp:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 12h4M19 10v4"/>'}
+$$('svg[data-i]').forEach(function(s){s.setAttribute('viewBox','0 0 24 24');s.innerHTML=ICONS[s.getAttribute('data-i')]})
+
+// ---- sending keys: one request at a time, so a quick tap's down never lands after its up ----
+function send(t,k,r){q=q.then(function(){return fetch(api+'/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,k:k,r:!!r})})
+ .then(function(x){return x.json()}).then(function(j){link(j.tv)},function(){link(-1)})})}
+function tap(k){send('down',k);send('up',k)}
+// Held keys repeat every 250 ms: the TV lets go of a Doom key after 600 ms without one
+var held={}
+setInterval(function(){var now=Date.now();for(var k in held)if(now-held[k]>350)send('down',+k,1)},250)
+function press(k){if(held[k])return;held[k]=Date.now();send('down',k)}
+function release(k){if(!held[k])return;delete held[k];send('up',k)}
+function hold(el,on,off){
+ var active=false
+ el.addEventListener('pointerdown',function(e){e.preventDefault();if(active)return;active=true;el.classList.add('down');if(navigator.vibrate)navigator.vibrate(8);on()})
+ function end(){if(!active)return;active=false;el.classList.remove('down');off()}
+ ;['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,end)})
+ el.addEventListener('contextmenu',function(e){e.preventDefault()})
+}
+$$('[data-k]').forEach(function(b){var k=+b.getAttribute('data-k');hold(b,function(){press(k)},function(){release(k)})})
+$$('input.type').forEach(function(t){
+ t.addEventListener('input',function(){var s=t.value.toUpperCase();t.value='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>=65&&c<=90||c>=48&&c<=57||c===32)tap(c)}})
+ t.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();tap(13)}else if(e.key==='Backspace'&&!t.value){e.preventDefault();tap(8)}})
+})
+
+// ---- stick: drag from the centre (Console) or from where the finger lands (Ambient) to hold arrow keys ----
+function stick(el,fromTouch){
+ var knob=$('.knob',el),ox,oy,id=null,keys={}
+ function set(next){for(var k in keys)if(!next[k])release(+k);for(k in next)if(!keys[k])press(+k);keys=next}
+ el.addEventListener('pointerdown',function(e){e.preventDefault();id=e.pointerId;try{el.setPointerCapture(id)}catch(err){}el.classList.add('touch')
+  var r=el.getBoundingClientRect();ox=fromTouch?e.clientX-r.left:r.width/2;oy=fromTouch?e.clientY-r.top:r.height/2
+  if(fromTouch){knob.style.left=ox+'px';knob.style.top=oy+'px';knob.style.width=knob.style.height='70px';knob.style.margin='-35px 0 0 -35px'}
+  move(e)})
+ function move(e){if(e.pointerId!==id)return
+  var r=el.getBoundingClientRect(),dx=e.clientX-r.left-ox,dy=e.clientY-r.top-oy,max=fromTouch?60:r.width*.3,len=Math.sqrt(dx*dx+dy*dy)||1,dz=14,n={}
+  if(dy<-dz)n[38]=1;if(dy>dz)n[40]=1;if(dx<-dz)n[37]=1;if(dx>dz)n[39]=1;set(n)
+  var s=Math.min(1,max/len);knob.style.transform='translate('+dx*s+'px,'+dy*s+'px)'}
+ function end(e){if(e.pointerId!==id)return;id=null;el.classList.remove('touch');knob.style.transform='';set({})}
+ el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)
+}
+stick($('#stick'),false);stick($('#dpad'),true)
+
+// ---- Ambient touchpad: each 45 px of swipe is one arrow press, a short tap is OK ----
+;(function(){
+ var p=$('#tpad'),f=$('.finger',p),sx,sy,lx,ly,t0,moved,id=null
+ p.addEventListener('pointerdown',function(e){e.preventDefault();id=e.pointerId;try{p.setPointerCapture(id)}catch(err){}p.classList.add('touch');sx=lx=e.clientX;sy=ly=e.clientY;t0=Date.now();moved=false;dotAt(e)})
+ p.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;dotAt(e)
+  var dx=e.clientX-lx,dy=e.clientY-ly
+  if(Math.abs(dx)>45||Math.abs(dy)>45){moved=true;if(navigator.vibrate)navigator.vibrate(6)
+   tap(Math.abs(dx)>Math.abs(dy)?(dx>0?39:37):(dy>0?40:38));lx=e.clientX;ly=e.clientY}})
+ function end(e){if(e.pointerId!==id)return;id=null;p.classList.remove('touch')
+  if(!moved&&Date.now()-t0<350&&Math.abs(e.clientX-sx)<12&&Math.abs(e.clientY-sy)<12){if(navigator.vibrate)navigator.vibrate(10);tap(13)}}
+ function dotAt(e){var r=p.getBoundingClientRect();f.style.left=(e.clientX-r.left)+'px';f.style.top=(e.clientY-r.top)+'px'}
+ p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end)
+})()
+
+// ---- volume ----
+var level=null
+function showLevel(n){if(n==null)return;level=n;$$('.lvl').forEach(function(b){b.textContent=n});$('#slider .fill').style.width=n+'%'}
+function vol(v,n){return fetch(api+'/vol',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:v,n:n})}).then(function(x){return x.json()}).then(function(r){if(r.ok)showLevel(r.level)},function(){})}
+$$('[data-v]').forEach(function(b){var v=b.getAttribute('data-v'),t1,t2
+ hold(b,function(){vol(v);if(v!=='mute')t1=setTimeout(function(){t2=setInterval(function(){vol(v)},220)},400)},function(){clearTimeout(t1);clearInterval(t2)})})
+// Drag along the slider to jump to a level
+;(function(){
+ var s=$('#slider'),id=null,last=0,want=null,busy=false
+ function at(e){var r=s.getBoundingClientRect();return Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*100)}
+ function flush(){if(busy||want==null||want===level)return;busy=true;var n=want;vol('set',n).then(function(){busy=false;flush()})}
+ s.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;e.preventDefault();id=e.pointerId;try{s.setPointerCapture(id)}catch(err){}want=at(e);showLevel(want);level=null;flush()})
+ s.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;want=at(e);showLevel(want);level=null;if(Date.now()-last>250){last=Date.now();flush()}})
+ s.addEventListener('pointerup',function(e){if(e.pointerId!==id)return;id=null;flush()})
+})()
+
+// ---- apps ----
+var BRAND={'Lookout':['var(--acc)','var(--on)'],'YouTube':['#1d1d20','#fff'],'Netflix':['#141414','#e50914'],'Prime Video':['#0f2a44','#00a8e1'],'Disney+':['#0f1b2c','#7fb2ff'],'Hulu':['#0b0b0b','#1ce783'],
+ 'Peacock':['#000','#fff'],'Apple TV+':['#000','#fff'],'HBO Max':['#1b0b3a','#c9b3ff'],'Plex':['#1f1f1f','#e5a00d'],'Tubi':['#2b0a4f','#ffde59']}
+function launch(b,n){b.classList.add('down');fetch(api+'/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})}).then(function(x){return x.json()})
+ .then(function(r){b.classList.remove('down');if(!r.ok)flash(b);setTimeout(poll,1500)},function(){b.classList.remove('down');flash(b)})}
+function flash(b){b.style.outline='2px solid #ff5a5a';setTimeout(function(){b.style.outline=''},1500)}
+function buildApps(j){
+ var names=j.apps.concat(j.more);if(names.join()===appList)return
+ appList=names.join();$$('.app').forEach(function(b){b.remove()})
+ names.forEach(function(n){[['#c-apps','c-btn app'],['#a-apps','tile app']].forEach(function(w){
+  var c=BRAND[n]||['#222','#fff'],b=document.createElement('button');b.className=w[1];b.setAttribute('aria-label',n)
+  if(LOGOS[n])b.innerHTML=LOGOS[n];else b.textContent=n
+  b.style.background=c[0];b.style.color=c[1];b.onclick=function(){launch(b,n)};$(w[0]).appendChild(b)})})}
+$$('[data-app]').forEach(function(b){b.addEventListener('click',function(){launch(b,b.getAttribute('data-app'))})})
+
+// ---- colours from the wallpaper ----
+function hsl(r,g,b){r/=255;g/=255;b/=255;var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,h=0,s=d?d/(1-Math.abs(2*l-1)):0
+ if(d)h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return [h*60,s,l]}
+function css(h,s,l,a){return 'hsla('+Math.round(h)+','+Math.round(s*100)+'%,'+Math.round(l*100)+'%,'+(a==null?1:a)+')'}
+function lum(c){var a=c[1]*Math.min(c[2],1-c[2]),f=function(n){var k=(n+c[0]/30)%12,v=c[2]-a*Math.max(-1,Math.min(k-3,9-k,1));return v<=.04?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+ return .2126*f(0)+.7152*f(8)+.0722*f(4)}
+function applyTheme(acc,acc2,base){
+ var R=document.documentElement.style,set=function(k,v){R.setProperty(k,v)}
+ set('--bg1',css(base[0],Math.min(base[1],.5),.07));set('--bg2',css(base[0],Math.min(base[1],.45),.15))
+ var fill=[acc[0],Math.max(acc[1],.6),Math.min(Math.max(acc[2],.56),.68)],text=fill.slice()
+ while(lum(text)<.3&&text[2]<.95)text[2]+=.02
+ set('--acc',css(fill[0],fill[1],fill[2]));set('--on',lum(fill)>.19?css(base[0],.5,.07):'#fff');set('--acct',css(text[0],text[1],text[2]));set('--acc2',css(acc2[0],Math.max(acc2[1],.45),.66))
+ set('--ink',css(acc[0],.35,.95));set('--dim',css(acc[0],.18,.72));set('--line',css(acc[0],.7,.6,.32));set('--card',css(base[0],Math.min(base[1],.45),.1,.72));set('--glow',css(acc[0],.8,.55,.24))
+ $('meta[name=theme-color]').setAttribute('content',css(base[0],Math.min(base[1],.5),.07))
+}
+// hue-aware average so reds near 0 and 360 don't cancel out
+function avg(ps){var x=0,y=0,s=0,l=0;ps.forEach(function(p){x+=Math.cos(p[0]*Math.PI/180)*p[1];y+=Math.sin(p[0]*Math.PI/180)*p[1];s+=p[1];l+=p[2]})
+ return [(Math.atan2(y,x)*180/Math.PI+360)%360,s/ps.length,l/ps.length]}
+// The PC sends real titles for wallpapers saved from Wallpaper Engine; the rest lose their file suffix
+var wallNames={}
+function wallTitle(n){return n==='Custom'?'My photo':typeof wallNames[n]==='string'&&wallNames[n]||n.split('-')[0].replace(/(\D)(\d)/,'$1 $2')}
+function theme(name){
+ if(name===wallName)return;wallName=name
+ $$('.walltxt').forEach(function(e){e.textContent='Wallpaper: '+wallTitle(name)})
+ if(name==='Midnight'){$('#abg').style.backgroundImage='radial-gradient(ellipse at 76% 23%,#274556,#101d36 46%,#090f1d)';return applyTheme([198,.5,.6],[220,.4,.6],[215,.5,.12])}
+ var img=new Image();img.onload=function(){
+  var c=document.createElement('canvas'),n=40;c.width=c.height=n;var x=c.getContext('2d');x.drawImage(img,0,0,n,n)
+  var d=x.getImageData(0,0,n,n).data,px=[]
+  for(var i=0;i<d.length;i+=4)px.push(hsl(d[i],d[i+1],d[i+2]))
+  // accent: most vivid mid-light colour; base: hue of the darker half; accent 2: the next distinct vivid hue
+  var score=function(p){return p[1]*(1-Math.abs(p[2]-.55)*1.7)}
+  var v=px.slice().sort(function(a,b){return score(b)-score(a)}).slice(0,Math.max(8,px.length/12|0))
+  var acc=avg(v),dark=avg(px.slice().sort(function(a,b){return a[2]-b[2]}).slice(0,px.length/2|0))
+  var other=v.filter(function(p){var dh=Math.abs(p[0]-acc[0]);return Math.min(dh,360-dh)>35})
+  var o=other.length>v.length/4?avg(other):null
+  // only use a second hue if the wallpaper really has one; otherwise a softer neighbour of the accent
+  var acc2=o&&o[1]>.35?o:[(acc[0]+18)%360,.5,.7]
+  if(dark[1]<.12)dark[0]=acc[0]
+  applyTheme(acc,acc2,dark)
+ }
+ img.src=api+'/wall?'+encodeURIComponent(name);$('#abg').style.backgroundImage='url("'+img.src+'")'
+}
+
+// ---- layout, tabs, settings ----
+var layout=localStorage.getItem('lookout-layout')==='console'?'console':'ambient'
+function render(){
+ var a=layout==='ambient',doom=mode==='doom'
+ document.body.className=layout
+ $('#console').classList.toggle('hide',a);$('#ambient').classList.toggle('hide',!a);$('#abg').classList.toggle('hide',!a)
+ $('#gp').classList.toggle('hide',a||!doom);$('#adoom').classList.toggle('hide',!a||!doom)
+ $$('.opt').forEach(function(o){o.classList.toggle('sel',o.getAttribute('data-layout')===layout);o.setAttribute('aria-pressed',o.getAttribute('data-layout')===layout)})
+ $$('[data-m]').forEach(function(b){b.classList.toggle('now',b.getAttribute('data-m')===mode)})
+}
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-go')
+ $$('[data-tab]').forEach(function(s){s.classList.toggle('hide',s.getAttribute('data-tab')!==t)});$$('[data-go]').forEach(function(x){x.classList.toggle('sel',x===b)})})})
+$$('[data-m]').forEach(function(b){b.addEventListener('click',function(){setTimeout(poll,500)})})
+$$('[data-open]').forEach(function(b){b.addEventListener('click',function(){$('#sheet').classList.remove('hide')})})
+$('[data-close]').addEventListener('click',function(){$('#sheet').classList.add('hide')})
+$('#sheet').addEventListener('click',function(e){if(e.target.id==='sheet')$('#sheet').classList.add('hide')})
+$$('.opt').forEach(function(o){o.addEventListener('click',function(){layout=o.getAttribute('data-layout');localStorage.setItem('lookout-layout',layout);render()})})
+$('#pv-c').style.background='radial-gradient(circle at 50% 45%,var(--bg2) 0 18%,var(--acc) 19% 21%,var(--card) 22% 40%,transparent 41%),linear-gradient(var(--bg1),var(--bg2))'
+$('#pv-a').style.background='linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 50% 60%/70% 45% no-repeat,linear-gradient(160deg,var(--acc),var(--bg2))'
+
+// ---- TV state ----
+var WHERE={'':['Home','Lookout home'],dash:['Dashboard','Dashboard'],night:['Night clock','Night clock'],ai:['AI','Claude, Codex and Gemini'],doom:['Doom','Doom'],app:['Watching','An app or input']}
+var NET={off:['PC offline','Check that the PC is on.','Retry'],idle:['TV not listening','Open Lookout on the TV.','Retry']}
+function link(n){
+ var t=NET[n<0?'off':'idle'];fails=n<0?fails+1:0
+ $$('.dot').forEach(function(d){d.classList.toggle('on',n>0)});$$('.link').forEach(function(e){e.textContent=n>0?'Linked':n<0?'Offline':t[0]})
+ $$('.net').forEach(function(e){e.classList.toggle('hide',n>0||fails===1);$('.nettxt',e).textContent=t[0];$('.nethint',e).textContent=t[1];$('button',e).textContent=t[2]}) // one missed answer is not worth a warning
+}
+$$('[data-retry]').forEach(function(b){b.addEventListener('click',function(){b.textContent='Checking\u2026';poll()})})
+function poll(){fetch(api+'/state').then(function(x){return x.json()}).then(function(j){
+ var m=j.mode in WHERE?j.mode:'',changed=m!==mode;mode=m;link(j.tv)
+ $('.where2').textContent=WHERE[m][0];$('.nowtxt').textContent=WHERE[m][1]
+ buildApps(j);if(j.names)wallNames=j.names;if(j.wall)theme(j.wall);if(changed)render()
+},function(){link(-1)})}
+// ---- Watch (Codex) ----
+function sendWaves(action){
+ var text=document.getElementById('wavesHelp')
+ $('#wsheet').classList.remove('hide')
+ text.textContent='Sending\u2026'
+ fetch('/'+code+'/waves',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,q:document.getElementById('wavesQuery').value})})
+ .then(function(r){return r.json()}).then(function(j){text.textContent=j.ok?'Use the arrows and OK. Back returns to the player list. Players may open popups.':'Open Lookout and try again.'}).catch(function(){text.textContent='Reconnect to Lookout and retry.'})
+}
+$$('[data-waves]').forEach(function(b){b.addEventListener('click',function(){sendWaves('open')})})
+document.getElementById('wavesBack').onclick=function(){sendWaves('back')}
+
+document.getElementById('wavesFilter').onsubmit=function(e){e.preventDefault();sendWaves('filter')}
+$('[data-wclose]').addEventListener('click',function(){$('#wsheet').classList.add('hide')})
+
+render();poll();setInterval(poll,1500);vol('get')
+</script>
+</body></html>

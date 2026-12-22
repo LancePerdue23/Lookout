@@ -1,0 +1,42 @@
+ <h3>Wallpaper</h3>
+ <div class="group">
+ <label for="s-wall" style="margin-top:0">On the TV</label><select id="s-wall"></select>
+ <label for="s-ink">TV tile colours</label><select id="s-ink"><option value="0">White, or black on light wallpapers</option><option value="1">Match the wallpaper</option></select>
+ <div id="engine-tools">
+  <strong>Wallpaper Engine</strong>
+  <p id="engine-source"></p>
+  <button class="close" id="pictures-engine" type="button" disabled>Save &amp; apply scene</button>
+  <progress id="picture-progress" max="100" value="0" aria-label="Recording" hidden></progress>
+  <p id="picture-note" role="status"></p>
+  <p id="picture-state" role="status"></p>
+  <button class="close ghost" type="button" id="engine-preview" hidden>Preview animation</button>
+  <video id="engine-video" crossorigin="anonymous" muted playsinline loop controls hidden></video>
+ </div>
+ <details id="pictures"><summary>Manage wallpapers<svg data-i="down"></svg></summary>
+ <div id="pictures-online">
+ <input id="pictures-files" type="file" accept="image/*" multiple hidden>
+ <button class="close" id="pictures-add" type="button">Add photos</button>
+ <button class="close ghost" id="pictures-windows" type="button">Save Windows wallpaper</button>
+ <p>Up to 12 pictures, cropped to fill the TV.</p>
+ </div>
+ <div id="picture-grid"></div></details>
+ </div>
+ <h3>Weather</h3>
+ <div class="group">
+ <form id="s-find" class="side"><div style="flex:1"><label for="s-town" style="margin-top:0">Town</label><input id="s-town" autocomplete="off"></div><button class="close ghost">Find</button></form><select id="s-towns" class="hide" aria-label="Matching towns"></select><p id="s-wxnote" role="status"></p>
+ </div>
+ <h3>Connections</h3>
+ <div class="group"><b>TV</b><p id="s-tvnow"></p><button class="close ghost" id="s-open">TV connection</button></div>
+ <div class="group" id="s-pc">
+ <b>PC</b><p id="s-pcnow" role="status">No PC linked. You can still use the TV directly.</p>
+ <form id="s-pclink">
+ <label for="s-pcaddress">Press 7 in Lookout and enter the Phone Remote address shown on the TV, or paste the address copied from Safari.</label>
+ <input id="s-pcaddress" placeholder="192.168.1.20:4177/abcdefgh" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100">
+ <button class="close" id="s-pcsave">Connect PC</button></form>
+ <a id="s-pctrust" class="close ghost hide">Trust this PC (once)</a>
+ <div id="s-pctransfer" class="hide">
+ <button class="close ghost" id="s-pccopy">Copy PC address</button>
+ <p id="s-pccopied" role="status">For your Home Screen app. Keep this address private.</p>
+ <input id="s-pcmanual" class="hide" aria-label="Private PC address" readonly></div>
+ <button class="close ghost danger hide" id="s-pcforget">Unlink PC</button></div>
+ <p style="margin:20px 0 0;text-align:center;font-size:12px">Includes <a style="color:inherit" href="https://github.com/jacobenget/doom.wasm">doom.wasm</a> (GPL-2.0)</p>

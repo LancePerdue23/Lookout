@@ -1,0 +1,21 @@
+Lookout ideas to build later
+============================
+
+Done
+- Phone as controller (gamepad for Doom, remote for screens, typing)
+
+Liked, not built yet
+- Music visualizer: listens to what the PC plays and animates to the beat in the
+  room's colors. Could drive LED strips / smart lights to match.
+- Control the PC from the TV remote: volume, play/pause/skip, lock, sleep,
+  launch a PC game from the couch.
+- Pop-up alerts: a small banner over any screen (even Doom) for things like a
+  Discord message, a timer finishing, a download completing.
+- Party games: original couch games played from everyone's phones, with the TV
+  as the shared board (trivia, drawing, etc.).
+- More secret codes: hidden screens behind remote combos, e.g. matrix rain, a
+  fake system crash prank, original retro arcade games.
+
+Considered earlier (lower interest)
+- Start the controller at Windows sign-in, auto night mode on a schedule,
+  now-playing screen, photo frame, Doom sound.

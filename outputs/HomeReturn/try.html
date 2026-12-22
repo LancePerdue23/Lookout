@@ -1,0 +1,54 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Lookout</title>
+<style>
+*{box-sizing:border-box}body{background:#0e1116;color:white;margin:0;font:15px/1.5 "Segoe UI",sans-serif}main{margin:auto;max-width:1480px;padding:18px 3%}header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:22px;letter-spacing:-.6px;margin:0}p{margin:8px 0 12px;color:#c5cdd8}button{cursor:pointer;font:inherit;font-weight:600;background:#262d39;color:white;border:none;padding:9px 14px;border-radius:10px}button:first-child{background:#ffb492;color:#211610}button:disabled{opacity:.6}iframe{width:100%;aspect-ratio:16/9;display:block;border:none;border-radius:16px;background:#101721}#notice{color:#ffc3a7;overflow-wrap:anywhere}body.guest main{padding:0;max-width:none}.guest header,.guest p{display:none}.guest iframe{height:100vh;border-radius:0}.guest #notice{position:fixed;left:2%;bottom:2%;padding:4px 10px;background:#111b;border-radius:10px}
+</style>
+<main><header><h1>Try Lookout</h1><nav><button id="share">Try on TV</button><button id="end">End trial</button></nav></header>
+<p>Use the arrows and Enter, or click a tile. Press 1 for wallpapers and 8 for the night clock. Apps and inputs are previews. No pairing or saved changes.</p>
+<div id="notice" role="status"></div>
+<iframe sandbox="allow-scripts" title="Temporary Lookout session" srcdoc="DEMO_CONTENT"></iframe></main>
+<script>
+const guest=/*GUEST*/false,screenFrame=document.querySelector('iframe'),notice=document.querySelector('#notice'),share=document.querySelector('#share')
+let key='',timer,ended=false
+screenFrame.onload=()=>screenFrame.focus()
+function stop(){
+ if(key)fetch('/try/end',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key}),keepalive:true}).catch(()=>{})
+ key='';clearInterval(timer)
+}
+function finish(){
+ if(ended)return
+ ended=true;stop();screenFrame.remove();document.querySelector('header').remove();document.querySelector('p').remove()
+ notice.textContent='Trial ended. You can close this tab.'
+ if(/*STANDALONE*/false)fetch('/try/close',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true}).catch(()=>{})
+}
+document.querySelector('#end').onclick=finish
+window.addEventListener('pagehide',finish)
+if(guest){
+ document.body.className='guest'
+ notice.textContent='Guest preview · Close this tab to exit'
+ let misses=0
+ timer=setInterval(async()=>{
+  try{const r=await fetch(location.pathname+'/active',{cache:'no-store'});if(!r.ok)finish();else misses=0}
+  catch{if(++misses>=2)finish()}
+ },3000)
+ setTimeout(finish,1800000)
+}else share.onclick=async()=>{
+ if(key){stop();share.textContent='Try on TV';notice.textContent='TV trial ended.';return}
+ share.disabled=true
+ try{
+  const r=await fetch('/try/share',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+  const result=await r.json()
+  if(!result.url)throw Error(result.error||'Could not start a TV trial.')
+  key=result.key
+  if(ended)return stop()
+  share.textContent='End TV trial'
+  notice.textContent='Open '+result.url+' once in your TV browser within 5 minutes. Keep this tab open. Ends after 30 minutes. Your browser may keep its own history.'
+  timer=setInterval(async()=>{
+   try{const r=await fetch('/try/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})})
+    if(!(await r.json()).active){stop();share.textContent='Try on TV';notice.textContent='Invitation expired or trial ended.'}
+   }catch{}
+  },5000)
+ }catch(e){notice.textContent=e.message}
+ finally{share.disabled=false}
+}
+</script></html>

@@ -1,0 +1,28 @@
+<!-- ============ TV setup ============ -->
+<style>
+#pictures{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+#pictures summary{display:flex;align-items:center;justify-content:space-between;height:44px;cursor:pointer;list-style:none}#pictures summary::-webkit-details-marker{display:none}
+#pictures[open] summary svg{transform:rotate(180deg)}
+#engine-tools{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+#engine-tools p{margin:6px 0;overflow-wrap:anywhere}#engine-tools p:empty{display:none}
+#engine-tools progress,#engine-video{width:100%;accent-color:var(--acc);margin-top:10px;border-radius:12px}
+#engine-tools [hidden]{display:none!important}#engine-tools button:disabled{opacity:.55}
+#picture-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pic{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg1)}.pic.sel{border-color:var(--acct)}
+.pic button{display:block;width:100%;text-align:left;font-size:13px}.pic img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.pic b,.pic small{display:block;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pic b{font-weight:600;padding-top:8px}.pic small{color:var(--dim);padding-bottom:8px}
+.pic .danger{height:44px;padding:0 10px;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:30px 1fr;gap:12px;margin-top:20px}.step>i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--acct);color:var(--acct);font:600 14px/27px system-ui,sans-serif;text-align:center}
+.step label{margin:0;color:var(--ink);font-size:15px;font-weight:600;line-height:30px}.step p{margin:0 0 4px}
+</style>
+<div id="setup" class="hide sheet" role="dialog" aria-modal="true" aria-label="Connect to your TV"><div class="in">
+ <header><h2>Connect to your TV</h2><button id="s-close">Close</button></header>
+ <p style="margin-top:0">Do this once, on the same Wi-Fi as the TV.</p>
+ <div class="step"><i>1</i><div><label for="s-ip">Enter the TV address</label><p>It is on the TV, under Network settings.</p><input id="s-ip" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"></div></div>
+ <div class="step"><i>2</i><div><label>Trust the TV</label><p>Your browser warns about the TV once. Continue past the warning, then come back here.</p><a id="s-trust" class="off close ghost" target="_blank" rel="noopener">Open the TV page</a></div></div>
+ <div class="step"><i>3</i><div><label>Pair</label><p>The TV shows a code to type here.</p><button id="s-pair" class="close" disabled>Show a code on the TV</button>
+ <form id="s-code" class="hide side" style="margin-top:10px"><input id="s-pin" style="margin:0" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Code" aria-label="Code on the TV"><button class="close">Pair</button></form></div></div>
+ <p id="s-msg" role="status" style="margin-top:14px"></p>
+ <button class="close ghost" id="s-usepc" style="margin-top:20px">Connect a PC instead</button>
+</div></div>
+

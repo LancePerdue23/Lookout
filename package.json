@@ -1,0 +1,28 @@
+{
+  "name": "lookout-tv",
+  "version": "1.0.0",
+  "description": "Lookout TV launcher, Windows controller, and phone remote",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node outputs/LookoutCloud/build.cjs",
+    "package": "node packaging/build.cjs",
+    "test": "node --test outputs/HomeReturn/*.test.cjs",
+    "test:package": "node --test packaging/package.test.cjs",
+    "test:sync": "node outputs/LookoutCloud/test-sync.cjs",
+    "bench": "node outputs/LookoutCloud/bench.cjs"
+  },
+  "dependencies": {
+    "dns-packet": "^5.6.1",
+    "lgtv2": "^2.1.1",
+    "playwright-core": "1.62.1",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "ws": "^8.23.4"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/win32-x64": "^4.1.0"
+  }
+}

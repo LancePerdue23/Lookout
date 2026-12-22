@@ -1,0 +1,632 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookout · TV controller</title>
+<style>
+:root{color-scheme:dark;--bg:#101318;--panel:#191d24;--edge:#ffffff16;--dim:#b0b8c4;--accent:#ffb492;--ink:#26180f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#f8f8f7;font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+button,input,select,a{font:inherit;color:inherit;accent-color:var(--accent)}
+button,a.btn,select,input:not([type=checkbox],[type=range]){border:1px solid var(--edge);border-radius:11px;background:#ffffff0c;padding:11px 17px}
+button,a.btn,summary{font-weight:600;cursor:pointer;transition:background .18s,transform .18s}
+a{text-underline-offset:4px}
+button:hover:enabled,a.btn:hover{background:#ffffff1b}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent}
+button.primary:enabled:hover{background:color-mix(in srgb,var(--accent),white 20%)}
+button.link{padding:5px 0;border:0;color:var(--accent);background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.09;font-weight:600}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:600}
+p,small,.dim{color:var(--dim)}
+small{font-size:13px}
+.wrap{width:min(1090px,92%);margin:auto}
+header,.row,nav,.brand,.actions,.status,.device{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:94px}
+.brand{font-weight:650;letter-spacing:-1px;font-size:25px;gap:9px}
+.brand svg{width:39px;color:var(--accent)}
+nav{gap:4px}
+nav button{border:0;background:none;color:var(--dim);font-weight:500}
+nav [aria-current]{background:#ffffff0e;color:white}
+.status{font-size:13px;gap:8px}
+.status:before{content:'';width:8px;height:8px;border-radius:50%;background:#a1a5af}
+.status.ok:before{background:#80e6b1;box-shadow:0 0 12px #80e6b15c}
+.kicker{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.17em}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:24px;background:#222a37;min-height:345px;padding:clamp(26px,4vw,52px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:15px}
+.hero:before,.hero:after,body.setup:before{content:'';position:absolute;inset:0;z-index:-1}
+.hero:before{background:var(--wall) center/cover}
+.hero:after{background:linear-gradient(90deg,#090c12e8,#090c1280 53%,#090c1205),linear-gradient(0deg,#090c1244,transparent);border:1px solid var(--edge);border-radius:inherit}
+.hero p{color:#e0e1e6}
+.hero .actions{margin-top:12px}
+.actions{flex-wrap:wrap}
+a.btn{background:#13171b77;backdrop-filter:blur(10px);text-decoration:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;align-items:start}
+.panel{padding:25px;background:var(--panel);border:1px solid var(--edge);border-radius:19px;min-width:0}
+.panel p{margin:6px 0 16px}
+.panel+.panel{margin-top:18px}
+.grid>.panel{margin:0;height:100%}
+.rule{border-top:1px solid var(--edge);padding-top:18px;margin-top:18px}
+summary{cursor:pointer}
+input[type=checkbox]{appearance:none;width:42px;height:24px;background:#454b56;border-radius:30px;cursor:pointer;flex:none;margin:0}
+input[type=checkbox]:before{display:block;content:'';width:18px;height:18px;margin:3px;background:white;border-radius:50%;transition:transform .18s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked:before{background:#241b18;transform:translateX(18px)}
+label.row{cursor:pointer}
+label.row small{display:block;margin-top:4px}
+#qr{width:134px;border-radius:10px}
+#remote{gap:24px}
+#remote p{margin-bottom:8px}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 Consolas,monospace;color:var(--dim)}
+#slots,#walls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#slots label{font-size:13px;color:var(--dim)}
+select{display:block;width:100%;margin-top:6px;color:white;background:#272c34}
+#walls{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));margin:18px 0}
+#walls button{aspect-ratio:16/9;display:flex;align-items:end;text-shadow:0 1px 5px black;background-size:cover;background-position:center;overflow:hidden;overflow-wrap:anywhere;text-align:left;padding:10px}
+#walls .sel{outline:3px solid var(--accent);outline-offset:3px}
+#walls button{position:relative}
+#walls .animated:after{content:'▶ Animated';position:absolute;right:6px;top:6px;background:#101318d9;padding:3px 7px;border-radius:6px;font-size:11px}
+#engineBox .row{flex-wrap:wrap}
+#engineBox .row>div{flex:1;min-width:210px;overflow-wrap:anywhere}
+#engineBox p{margin:4px 0}
+#engineProgress,#enginePlayer{display:block;width:100%;margin-top:14px;border-radius:12px}
+#enginePlayer{max-height:380px;background:black}
+#engineCache{display:block;margin-top:10px}
+#file,#alpha{width:100%;margin:12px 0}
+#alpha{padding:0}
+#percent,.feedback{color:var(--accent)}
+.feedback:not(:empty){display:block;margin:12px 0}
+#notice{max-width:70%}
+#settings{max-width:780px;margin:auto}
+footer{margin:26px 0 50px;color:var(--dim);font-size:13px}
+body.setup{background:#10151c;isolation:isolate}
+body.setup:before{position:fixed;background:linear-gradient(90deg,#0b1019fa 2%,#0b1019e8 28%,#0b101977 60%,#0b10191a),linear-gradient(0deg,#0b101982,transparent 50%),url(/preview/wall/Lookout) center/cover}
+.setup .wrap{width:min(1180px,88%)}
+#setup{min-height:calc(100svh - 150px);display:grid;align-content:center;max-width:480px;padding:40px 0 95px}
+#setup h1{font-size:clamp(42px,5vw,64px);margin:16px 0}
+#setup p{font-size:17px;color:#d1d6de;margin-bottom:24px;max-width:420px}
+#devices{display:grid;gap:10px}
+.device{width:100%;background:#1c222ecc;backdrop-filter:blur(18px);padding:18px;text-align:left}
+.device svg{width:32px;flex:none;color:var(--accent)}
+.device span{flex:1;overflow-wrap:anywhere;font-size:17px}
+.device b{background:var(--accent);color:var(--ink);padding:9px 16px;border-radius:9px;font-size:14px}
+#search{margin:16px 0;color:var(--dim);font-size:14px}
+#manual{margin-top:14px}
+#manual summary{font-size:14px;color:#d6dce7;font-weight:500}
+#manual form{margin:14px 0}
+#ip{max-width:195px;background:#121925}
+#pin{width:235px;letter-spacing:.45em;text-align:center;padding:12px 0 12px .45em;font-size:36px;background:#161d29}
+#setup .actions{margin-top:18px}
+#setup .feedback{font-weight:500}
+#offline{padding:16px;background:#472d29;text-align:center}
+#updateBanner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;margin:0 0 18px;border-radius:16px;background:color-mix(in srgb,var(--accent) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+#updateBanner p{margin:4px 0 0;font-size:14px}
+#updateBar{width:100%;margin-top:10px}
+button.danger{border-color:#ff7b7244;color:#ff9b93}
+button.danger:hover:enabled{background:#ff7b721f}
+@media(max-width:760px){
+ header{height:auto;flex-wrap:wrap;padding:20px 0}nav{order:3;width:100%;justify-content:center}nav button{padding:9px 10px;font-size:14px}
+ .grid{grid-template-columns:1fr}#slots,#walls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{padding:18px}.hero{min-height:300px}#remote{flex-wrap:wrap}#setup{padding:16px 0 45px}
+ .setup:before{background-position:65% center!important}.device{padding:12px}
+ #setup p{text-shadow:0 1px 4px black}#settings .row,.savebar{flex-wrap:wrap}
+}
+</style>
+<body class="setup">
+<div id="offline" role="alert" hidden>Controller unavailable. Open Lookout on this PC to reconnect.</div>
+<div class="wrap">
+<header>
+ <div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 30 17 5l7 12 5-8 13 21H2Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="m16 30 8-13" stroke="currentColor" stroke-width="3.4"/></svg>Lookout</div>
+ <nav hidden id="nav" aria-label="Controller"><button data-page="home" aria-current="page">Overview</button><button data-page="design">Appearance</button><button data-page="settings">Settings</button></nav>
+ <div id="mode" class="status" role="status">Connecting…</div>
+</header>
+<div id="updateBanner" hidden role="region" aria-label="Software update">
+ <div><strong id="updateHeadline">A new version of Lookout is available</strong><p id="updateSummary"></p><progress id="updateBar" max="100" hidden></progress></div>
+ <div class="actions"><button class="primary" id="updateInstall">Update now</button><a class="btn" id="updateLink" target="_blank" rel="noopener">Release notes ↗</a><button class="link" id="updateDismiss">Later</button></div>
+</div>
+<main id="setup" hidden>
+ <div id="find">
+  <div class="kicker">Welcome to Lookout</div>
+  <h1>Connect your TV</h1>
+  <p>Turn on your TV and connect it to the same network as this PC.</p>
+  <div id="devices"></div>
+  <div class="row"><span id="search" role="status"></span><button class="link" id="retry">Search again</button></div>
+  <div><a class="btn" style="display:inline-block" href="/try" target="_blank" rel="noopener">Try Lookout without pairing ↗</a>
+  <small style="display:block;margin-top:9px">Explore on this PC or in a TV browser. No saved changes or device control.</small></div>
+  <details id="manual"><summary>Enter a TV address manually</summary>
+   <form class="actions" id="address"><select id="brand" aria-label="TV brand"><option value="vizio">VIZIO SmartCast</option><option value="samsung">Samsung Tizen · Browser beta</option><option value="lg">LG webOS · Browser beta</option></select><input id="ip" required aria-label="TV IP address" placeholder="192.168.1.42" value="TV_ADDRESS"><button id="start">Connect</button></form>
+   <small>Find the IP address in your TV’s network settings.</small>
+  </details>
+  <button class="link" style="margin-top:14px" id="browser">Other TV? Use its web browser (beta) →</button>
+ </div>
+ <div id="verify" hidden>
+  <div id="target" class="kicker"></div>
+  <h1 id="pairTitle">Enter the TV code</h1>
+  <p id="instructions">Type the four digits on your TV. Lookout will open automatically.</p>
+  <form class="actions" id="code"><input id="pin" aria-label="Four-digit TV code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000" required pattern="[0-9]{4}"><button class="primary" id="pair">Pair TV</button></form>
+  <div class="actions"><button class="link" id="again">Send a new code</button><button class="link" id="cancel">Choose another TV</button></div>
+ </div>
+ <div id="problem" class="feedback" role="alert"></div>
+</main>
+<main id="dashboard" hidden>
+ <div id="m" class="feedback" role="status"></div>
+ <div id="home">
+  <div class="hero" id="hero">
+   <div class="kicker">Your TV</div><h1 id="name">VIZIO TV</h1><p id="details"></p>
+   <div class="actions"><button class="primary" id="launch">Open on TV</button><a class="btn" href="/preview" target="_blank" rel="noopener">Preview ↗</a><a class="btn" href="/try" target="_blank" rel="noopener">Try without pairing ↗</a></div>
+  </div>
+  <div class="grid">
+   <section class="panel">
+    <h2 id="startupTitle">Automatic launch</h2><div id="autoBlock">
+    <p>Return to Lookout when you press Home on your TV.</p>
+    <label class="row"><span>Return to Lookout</span><input id="automatic" type="checkbox"></label></div>
+    <label class="row rule"><span>Start with Windows<small id="signStatus"></small></span><input type="checkbox" id="signin" disabled></label>
+   </section>
+   <section class="panel row" id="remote"><div><h2>Phone remote</h2><p id="phoneText">Scan on the same Wi-Fi to link your phone. Keep this code private.</p><button class="link" id="copy">Copy link</button><small id="copied" role="status"></small></div><img hidden id="qr" alt="Scan to link your phone to this PC"></section>
+  </div>
+ </div>
+ <div id="design" hidden>
+  <section class="panel" id="engineBox">
+   <div class="row"><div><h2>Wallpaper Engine</h2><p id="sceneTitle">Checking the first monitor…</p>
+   <small>Save the scene as a silent loop and apply it to the TV. Press 0 on the TV to play.</small></div>
+   <button id="captureScene" class="primary" disabled>Save &amp; apply scene</button></div>
+   <progress id="engineProgress" max="100" hidden aria-label="Recording"></progress>
+   <div class="feedback" role="status" id="engineNote"></div>
+   <small id="engineCache"></small>
+  </section>
+  <section class="panel"><h2>Wallpaper</h2><p>Choose a background for your TV or add your own photo.</p>
+   <div id="walls"></div>
+   <button id="enginePlay" class="link" hidden>Preview animation</button>
+   <video id="enginePlayer" muted playsinline loop controls hidden></video>
+   <details><summary>Upload a photo</summary><input type="file" aria-label="Wallpaper photo" accept="image/jpeg,image/png,image/webp" id="file"><small>Photos are cropped to 16:9 and saved on this PC.</small></details>
+   <label class="row rule">Animate full-screen wallpapers<input type="checkbox" id="motion"></label>
+   <label class="row rule">Match tile colors to the wallpaper<input type="checkbox" id="accent"></label>
+   <div class="rule"><label for="alpha" class="row">Tile transparency <output id="percent"></output></label>
+   <input id="alpha" type="range" min="0" max="100" disabled><div class="row"><small>Solid</small><small id="savedStyle">Saves automatically</small><small>Clear</small></div></div>
+  </section>
+  <section class="panel"><div id="favorites"><h2>Favorite apps</h2><p>Choose up to six apps in display order.</p><div id="slots"></div></div>
+  <div class="row rule savebar"><span id="notice" class="feedback" role="status"></span><button class="primary" id="save">Save layout</button></div></section>
+ </div>
+ <div id="settings" hidden>
+  <section class="panel"><h2>TV connection</h2><p id="addressInfo"></p>
+   <div id="saved"></div><div class="actions rule"><button id="forget">Forget TV</button><button id="learn" hidden>Learn Home</button></div>
+  </section>
+  <section class="panel"><h2>Activity</h2><p id="stats"></p><pre id="log"></pre></section>
+  <section class="panel" id="watchPanel">
+   <h2>Watch providers</h2>
+   <p id="watchStatus">Checking Watch configuration…</p>
+   <form class="actions" id="watchUrlForm" style="margin-bottom:12px">
+    <input id="watchUrl" type="url" placeholder="https://example.com/providers.json" aria-label="Watch providers JSON URL" style="flex:1;min-width:220px">
+    <button class="primary" id="watchFetch">Fetch URL</button>
+    <button type="button" id="watchRefresh" hidden>Refresh</button>
+   </form>
+   <div class="actions">
+    <input type="file" id="watchFile" accept="application/json,.json" hidden>
+    <button type="button" id="watchImport">Import providers.json</button>
+    <a class="btn" id="watchExport" href="/watch/providers/export" download="providers.json" hidden>Export</a>
+    <button type="button" id="watchClear" class="danger" hidden>Clear</button>
+   </div>
+   <div id="watchNote" class="feedback" role="status"></div>
+  </section>
+  <section class="panel" id="updatesPanel">
+   <div class="row"><div><h2>Updates</h2><p id="updateStatus" style="margin:6px 0 0">Checking for updates…</p></div>
+   <div class="actions"><button id="checkUpdate">Check for updates</button><button class="primary" id="settingsUpdate" hidden>Update now</button></div></div>
+  </section>
+  <section class="panel row"><span>Lookout controller <small id="ver" style="margin-left:6px"></small><small style="display:block">Stopping disconnects the PC from your TV.</small></span><div class="actions"><button id="quit">Stop controller</button><button id="uninstall" class="danger" hidden>Uninstall Lookout…</button></div></section>
+ </div>
+ <footer>Lookout stays in the Windows system tray when you close this tab.</footer>
+</main>
+</div>
+<script>
+let layout,photo='',dirty=false
+const el=x=>document.getElementById(x)
+const slider=el('alpha')
+let pending=null,sending=false,debounce
+function displayAlpha(){el('percent').textContent=slider.value+'%'}
+async function pushAlpha(){
+ if(sending||pending===null)return
+ sending=true
+ const transparency=pending;pending=null
+ try{
+  const r=await fetch('/transparency',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transparency})})
+  if(!r.ok||!(await r.json()).message)throw Error()
+  el('savedStyle').textContent='Saved automatically'
+ }catch{el('savedStyle').textContent='Could not save. Move the slider to retry.'}
+ sending=false
+ if(pending!==null)pushAlpha()
+}
+slider.oninput=()=>{displayAlpha();pending=Number(slider.value);el('savedStyle').textContent='Updating…';clearTimeout(debounce);debounce=setTimeout(pushAlpha,75)}
+slider.onchange=pushAlpha
+el('accent').onchange=()=>{layout.accent=el('accent').checked;dirty=true}
+el('motion').onchange=()=>{layout.motion=el('motion').checked;dirty=true}
+let lastRecording,following=false,starting=false
+const player=el('enginePlayer')
+function stopScene(){
+ if(!player.hidden){player.pause();player.removeAttribute('src');player.load();player.hidden=true}
+ el('enginePlay').textContent='Preview animation'
+}
+el('enginePlay').onclick=()=>{
+ if(!player.hidden)return stopScene()
+ player.src='/preview/wall/'+encodeURIComponent(layout.wall)+'.mp4'
+ player.hidden=false
+ el('enginePlay').textContent='Close preview'
+ player.play().catch(()=>{})
+}
+player.onerror=()=>{if(!player.hidden){stopScene();el('engineNote').textContent='Could not play this animation.'}}
+el('captureScene').onclick=async()=>{
+ if(starting||following)return
+ starting=true;el('captureScene').disabled=true
+ try{
+  const result=await api('engine',{})
+  el('engineNote').textContent=result.message
+  following=true
+ }catch(e){el('engineNote').textContent=e.message}
+ finally{starting=false;poll()}
+}
+async function engineStatus(j){
+ if(!j)return
+ const active=!!j.recording,bar=el('engineProgress'),note=el('engineNote')
+ el('captureScene').disabled=starting||active||!j.sceneTitle
+ el('captureScene').textContent=active?'Recording…':'Save & apply scene'
+ el('sceneTitle').textContent=j.sceneTitle?'First monitor · '+j.sceneTitle:'Choose a scene in Wallpaper Engine on your PC’s first monitor.'
+ bar.hidden=!active
+ el('engineCache').textContent=j.syncFailed?'The offline copy is incomplete. Keep this PC on and reopen Lookout on the TV.':j.cachedWall===j.wall?'Saved on TV':j.recorded?.name===j.wall?'Saved on PC · Waiting for the TV to sync.':''
+ if(active){
+  following=true
+  bar.value=Math.min(97,j.recording/500)
+  note.textContent='Recording · '+Math.floor(j.recording/1000)+' s. You can leave this page.'
+ }else if(following||lastRecording!==undefined&&j.recordingId&&j.recordingId!==lastRecording){
+  following=false
+  const result=j.recorded
+  if(result?.error)note.textContent=result.error==='failed'?'Recording failed. Check that Wallpaper Engine is running and try again.':result.error
+  else if(result?.name){
+   try{
+    const updated=await api('layout')
+    if(dirty){
+     updated.motion=layout.motion;updated.accent=layout.accent
+     if(photo&&!updated.walls.includes('Custom'))updated.walls.push('Custom')
+    }
+    layout=updated;drawWalls();paintHero()
+    note.textContent=result.moving?(layout.motion?'Animation saved. Press 0 on the TV to play.':'Animation saved. Enable full-screen animation below to play it.'):'Scene saved as a still.'
+   }catch{note.textContent='Scene saved. Reload to update the library.'}
+  }
+ }
+ lastRecording=j.recordingId
+}
+function drawWalls(){
+ el('enginePlay').hidden=!(layout.moving||[]).includes(layout.wall)
+ if(player.dataset.wall!==layout.wall)stopScene()
+ player.dataset.wall=layout.wall
+ el('motion').checked=layout.motion!==false
+ el('accent').checked=layout.accent===true
+ el('walls').replaceChildren()
+ for(const name of layout.walls){
+  const b=document.createElement('button')
+  b.textContent=name==='Custom'?'My photo':(layout.names||{})[name]||name.split('-')[0].replace(/(\D)(\d)/,'$1 $2')
+  b.className=layout.wall===name?'sel':''
+  if((layout.moving||[]).includes(name))b.classList.add('animated')
+  if(name==='Dust')b.style.filter='saturate(.79)'
+  b.style.backgroundImage=name==='Midnight'?'linear-gradient(150deg,#326078,#0c1d37)':"linear-gradient(transparent,#0008),url('"+(photo&&name==='Custom'?photo:'/preview/wall/'+name)+"')"
+  b.onclick=()=>{layout.wall=name;dirty=true;drawWalls()}
+  el('walls').append(b)
+ }
+}
+async function init(){
+ layout=await(await fetch('/layout')).json()
+ slider.value=layout.transparency;displayAlpha();slider.disabled=false
+ for(let i=0;i<6;i++){
+  const label=document.createElement('label'),s=document.createElement('select')
+  label.textContent='Tile '+(i+1)
+  s.add(new Option('Empty',''))
+  for(const a of layout.library)s.add(new Option(a,a))
+  s.value=layout.apps[i]||''
+  s.onchange=()=>{dirty=true}
+  label.append(s);el('slots').append(label)
+ }
+ drawWalls()
+ paintHero()
+}
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ el('save').disabled=true
+ try{
+ const img=await createImageBitmap(f),c=document.createElement('canvas');c.width=1280;c.height=720
+ const k=Math.max(1280/img.width,720/img.height),w=k*img.width,h=k*img.height
+ c.getContext('2d').drawImage(img,(1280-w)/2,(720-h)/2,w,h);img.close()
+ photo=c.toDataURL('image/jpeg',.91);dirty=true
+ if(!layout.walls.includes('Custom'))layout.walls.push('Custom')
+ layout.wall='Custom';drawWalls();el('notice').textContent='Save to use your photo.'
+ }catch{el('notice').textContent='Could not read this photo.'}finally{el('save').disabled=false}
+}
+el('save').onclick=async()=>{
+ const apps=[...document.querySelectorAll('#slots select')].map(x=>x.value).filter(Boolean)
+ if(!apps.length||apps.length!==new Set(apps).size){el('notice').textContent='Choose at least one app. Each app can appear once.';return}
+ try{
+ const j=await(await fetch('/layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apps,wall:layout.wall,motion:layout.motion,accent:layout.accent,photo})})).json()
+ el('notice').textContent=j.message||j.error
+ if(!j.error){photo='';dirty=false;paintHero()}
+ }catch{el('notice').textContent='Controller busy. Try again.'}
+}
+window.addEventListener('focus',async()=>{if(!dirty&&layout){try{layout=await(await fetch('/layout')).json();drawWalls();paintHero()}catch{}}})
+init().catch(()=>{el("notice").textContent="Reload this page to load your layout."})
+</script>
+<script>
+const $=el
+let working=false,state,phoneLink='',opening=0,scanId=0,pollId=0,dismissedUpdate=''
+function renderUpdate(u){
+ if(!u)return
+ const busyUp=u.status==='downloading'||u.status==='verifying'||u.status==='installing'
+ const showBanner=Boolean((u.available||busyUp)&&u.latest&&dismissedUpdate!==u.latest)
+ $('updateBanner').hidden=!showBanner
+ $('updateLink').href=u.url||'https://github.com/LancePerdue23/Lookout/releases/latest'
+ $('updateInstall').hidden=!u.canInstall&&!busyUp
+ $('updateInstall').disabled=busyUp
+ $('updateDismiss').hidden=busyUp
+ $('updateBar').hidden=!busyUp
+ if(busyUp){
+  $('updateBar').value=u.percent||0
+  $('updateHeadline').textContent=u.status==='installing'?'Installing Lookout v'+u.latest+'…':u.status==='verifying'?'Verifying Lookout v'+u.latest+'…':'Downloading Lookout v'+u.latest+'… '+(u.percent||0)+'%'
+  $('updateSummary').textContent=u.status==='installing'?'Your TV pairing and settings are preserved. Lookout will reopen automatically.':'No uninstall required. Your settings stay intact.'
+ }else if(u.available){
+  $('updateHeadline').textContent='Lookout v'+u.latest+' is available'
+  $('updateSummary').textContent=u.error||(u.notes?u.notes.split('\n')[0].slice(0,140):'Update smoothly in place without uninstalling or losing your settings.')
+ }
+ $('checkUpdate').disabled=u.status==='checking'||busyUp
+ $('settingsUpdate').hidden=!u.canInstall||busyUp
+ $('updateStatus').textContent=u.status==='checking'?'Checking GitHub Releases…':busyUp?$('updateHeadline').textContent:u.available?'Lookout v'+u.latest+' is ready to install (you have v'+u.current+'). No uninstall needed.':u.error||(u.checkedAt?'You’re up to date (Lookout v'+u.current+').':'Lookout v'+u.current)
+}
+async function startUpdate(){
+ try{
+  const j=await api('update/install',{})
+  $('updateStatus').textContent=j.message||'Starting update…'
+  poll()
+ }catch(e){$('updateStatus').textContent=e.message;$('updateSummary').textContent=e.message}
+}
+$('updateInstall').onclick=startUpdate
+$('settingsUpdate').onclick=startUpdate
+$('updateDismiss').onclick=()=>{if(state?.update?.latest)dismissedUpdate=state.update.latest;$('updateBanner').hidden=true}
+$('checkUpdate').onclick=async()=>{
+ $('checkUpdate').disabled=true
+ $('updateStatus').textContent='Checking GitHub Releases…'
+ try{const j=await api('update/check',{});dismissedUpdate='';renderUpdate(j.update)}
+ catch(e){$('updateStatus').textContent=e.message;$('checkUpdate').disabled=false}
+}
+$('uninstall').onclick=async()=>{
+ if(!confirm('Open the Lookout uninstaller? You can choose whether to keep your saved TV pairing, wallpapers, and watch history.'))return
+ try{const j=await api('uninstall',{});$('m').textContent=j.message}
+ catch(e){$('m').textContent=e.message}
+}
+function renderWatchProviders(w){
+ if(!w)return
+ $('watchStatus').textContent=w.configured?'Configured · '+w.players+' player'+(w.players===1?'':'s')+(w.hasCatalogue?' · Catalogue ready':''):'Not configured. Paste an HTTPS provider config URL or import a providers.json file.'
+ $('watchExport').hidden=!w.configured
+ $('watchClear').hidden=!w.configured
+ $('watchRefresh').hidden=!w.sourceUrl
+ if(w.sourceUrl&&!$('watchUrl').value)$('watchUrl').value=w.sourceUrl
+}
+$('watchUrlForm').onsubmit=async e=>{
+ e.preventDefault()
+ const url=$('watchUrl').value.trim();if(!url)return
+ $('watchFetch').disabled=true;$('watchNote').textContent='Fetching provider config…'
+ try{const j=await api('watch/providers',{url});$('watchNote').textContent=j.message;renderWatchProviders(j.watchProviders)}
+ catch(err){$('watchNote').textContent=err.message}
+ finally{$('watchFetch').disabled=false}
+}
+$('watchRefresh').onclick=async()=>{
+ const url=state?.watchProviders?.sourceUrl||$('watchUrl').value.trim();if(!url)return
+ $('watchRefresh').disabled=true;$('watchNote').textContent='Refreshing provider config…'
+ try{const j=await api('watch/providers',{url});$('watchNote').textContent=j.message;renderWatchProviders(j.watchProviders)}
+ catch(err){$('watchNote').textContent=err.message}
+ finally{$('watchRefresh').disabled=false}
+}
+$('watchImport').onclick=()=>$('watchFile').click()
+$('watchFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ $('watchNote').textContent='Importing…'
+ try{
+  const config=JSON.parse(await f.text())
+  const j=await api('watch/providers',{config})
+  $('watchNote').textContent=j.message;renderWatchProviders(j.watchProviders)
+ }catch(err){$('watchNote').textContent=err.message||'Invalid providers.json file.'}
+}
+$('watchClear').onclick=async()=>{
+ if(!confirm('Remove saved Watch providers from this PC?'))return
+ try{const j=await api('watch/providers',{clear:true});$('watchUrl').value='';$('watchNote').textContent=j.message;renderWatchProviders(j.watchProviders)}
+ catch(err){$('watchNote').textContent=err.message}
+}
+function show(page){
+ if(page!=='design')stopScene()
+ for(const tab of $('nav').children){
+  const active=tab.dataset.page===page
+  $(tab.dataset.page).hidden=!active
+  if(active)tab.setAttribute('aria-current','page')
+  else tab.removeAttribute('aria-current')
+ }
+}
+for(const tab of $('nav').children)tab.onclick=()=>show(tab.dataset.page)
+async function api(path,data){
+ const response=await fetch('/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ const result=await response.json()
+ if(!response.ok||result.error)throw Error(result.error||'Try again in a moment.')
+ return result
+}
+function paintHero(){
+ const name=layout.wall
+ $('hero').style.setProperty('--wall',name==='Midnight'?'linear-gradient(135deg,#326078,#0c1d37)':'url("/preview/wall/'+encodeURIComponent(name)+'")')
+}
+async function scan(){
+ const id=++scanId
+ $('devices').replaceChildren()
+ $('retry').disabled=true
+ $('search').textContent='Looking for VIZIO, Samsung and LG TVs…'
+ try{
+  const {tvs}=await api('discover',{})
+  if(id!==scanId)return
+  for(const tv of tvs){
+   const button=document.createElement('button')
+   button.className='device'
+   button.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26v18H3zM16 23v5m-6 0h12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span></span><b>Connect</b>'
+   button.querySelector('span').textContent=tv.name
+   const assisted=['lg','samsung'].includes(tv.connector)
+   if(assisted||tvs.length>1)button.querySelector('span').append(Object.assign(document.createElement('small'),{textContent:(assisted?'Browser beta · ':'')+tv.ip,style:'display:block'}))
+   button.onclick=()=>connectTV(tv)
+   $('devices').append(button)
+  }
+  $('search').textContent=tvs.length?'Don’t see your TV?':'No TVs found. Check Wi-Fi and power.'
+ }catch(e){$('search').textContent=e.message}
+ finally{if(id===scanId)$('retry').disabled=false}
+}
+function connectTV(tv){
+ const assisted=['lg','samsung'].includes(tv.connector)
+ return send(assisted?'browser':'start',tv)
+}
+$('browser').onclick=()=>send('browser')
+$('retry').onclick=scan
+$('address').onsubmit=e=>{e.preventDefault();connectTV({ip:$('ip').value.trim(),connector:$('brand').value})}
+$('code').onsubmit=e=>{e.preventDefault();if($('pin').value.length===4)send('pair',{pin:$('pin').value})}
+$('pin').oninput=()=>{
+ $('pin').value=$('pin').value.replace(/\D/g,'')
+ $('pair').disabled=$('pin').value.length!==4
+ if(!$('pair').disabled)$('code').requestSubmit()
+}
+$('again').onclick=()=>send('start',{ip:state.ip,name:state.tvName,connector:state.connector})
+$('automatic').onchange=()=>send($('automatic').checked?'enable':'pause')
+for(const a of ['cancel','forget','learn','launch','quit'])$(a).onclick=()=>send(a)
+async function signInSetting(write){
+ const box=$('signin')
+ box.disabled=true
+ try{
+  const j=await api('signin',write?{enabled:box.checked}:null)
+  box.checked=j.enabled
+  $('signStatus').textContent=j.enabled?'Starts in the tray on this network.':'Only on this network.'
+ }catch(e){if(write)box.checked=!box.checked;$('signStatus').textContent=e.message}
+ finally{box.disabled=false}
+}
+$('signin').onchange=()=>signInSetting(true)
+async function remote(){
+ try{
+  const j=await api('phone-link')
+  if(state.stage!==2)return
+  phoneLink=j.url
+  $('qr').hidden=!j.qr
+  if(j.qr)$('qr').src=j.qr
+  $('phoneText').textContent=j.qr?'Scan on the same Wi-Fi to link your phone. Keep this code private.':'Open this private link on your phone.'
+  $('copy').hidden=false
+ }catch(e){
+  $('qr').hidden=$('copy').hidden=true
+  $('phoneText').textContent=e.message
+ }
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(phoneLink);$('copied').textContent=' Copied';setTimeout(()=>$('copied').textContent='',2500)}
+ catch{prompt('Copy this private link',phoneLink)}
+}
+function renderState(s){
+ const changed=state?.stage!==s.stage,paired=s.stage===2
+ if(paired&&!changed&&s.phoneHost!==state.phoneHost)remote()
+ state=s
+ $('offline').hidden=true
+ document.body.classList.toggle('setup',!paired)
+ $('setup').hidden=paired
+ $('dashboard').hidden=$('nav').hidden=!paired
+ $('find').hidden=s.stage!==0
+ $('verify').hidden=s.stage!==1
+ const a=s.current,caps=s.capabilities||{automatic:true,launch:true,apps:true}
+ const status=s.connector==='browser'?(s.connected?'Lookout on TV':'Waiting for TV'):a.error?'Reconnecting':a.on===false?'TV off':a.on?s.connected?'Lookout on TV':'Connected':'Checking TV…'
+ $('mode').textContent=paired?status:s.stage?'Pairing':'TV setup'
+ $('mode').classList.toggle('ok',Boolean(paired&&(a.on||s.connected)))
+ renderUpdate(s.update)
+ renderWatchProviders(s.watchProviders)
+ $('uninstall').hidden=!s.canUninstall
+ if(changed){
+  $('pin').value=''
+  $('pair').disabled=true
+  $('problem').textContent=$('m').textContent=''
+  if(!paired){
+   phoneLink='';$('qr').removeAttribute('src');$('qr').hidden=true
+   if(s.stage===0){opening=0;scan()}
+   else $('pin').focus()
+  }else{
+   show('home');remote();signInSetting(false)
+  }
+ }
+ if(!paired){
+  $('target').textContent=s.tvName||s.ip||'VIZIO TV'
+  $('again').hidden=s.connector==='browser'
+  $('pairTitle').textContent=s.assistance==='approve'?'Allow Lookout on your TV':'Enter the TV code'
+  if(s.connector==='browser'){
+   const lead={approve:'Approve the connection with your remote. If nothing appears, open ',sent:'Browser requested. If it hasn’t opened, visit ',manual:'Automatic opening didn’t work. Open '}
+   if(s.assistance==='code')$('instructions').textContent='Type the four digits shown in your TV browser to save this pairing. Use your TV remote for volume, apps and inputs.'
+   else $('instructions').replaceChildren(lead[s.assistance]||'Open ',Object.assign(document.createElement('strong'),{textContent:s.browserUrl}),' in your TV browser. Enter its code within five minutes to save this pairing. Keep the PC on.')
+  }else $('instructions').textContent='Type the four digits on your TV. Lookout will open automatically.'
+  return
+ }
+ $('name').textContent=s.tvName||'VIZIO TV'
+ if(s.version)$('ver').textContent='v'+s.version
+ engineStatus(s.engine)
+ $('autoBlock').hidden=!caps.automatic
+ $('startupTitle').textContent=caps.automatic?'Automatic launch':'Windows startup'
+ $('favorites').hidden=!caps.apps
+ $('launch').hidden=!caps.launch
+ $('details').textContent=s.connector==='browser'?'Open '+s.browserUrl+' in the paired TV browser.':a.error?'Check that the TV is on and connected to the same network.':a.on===false?'Turn on your TV to open Lookout.':(a.input==='SMARTCAST'?'SmartCast':a.input||'Checking input…')+'  ·  '+(s.enabled?'Automatic return on':'Automatic return paused')
+ $('automatic').checked=s.enabled
+ $('automatic').disabled=!s.home||working
+ $('launch').disabled=working||a.on===false
+ $('addressInfo').textContent=(s.tvName||'VIZIO TV')+' · '+s.ip
+ $('saved').textContent=s.saved?'Pairing saved on this PC.':'Pairing is temporary. You’ll need to pair again after restarting.'
+ $('learn').hidden=!caps.automatic||!!s.home
+ $('learn').disabled=s.same<2||!a.id
+ $('stats').textContent=!caps.automatic?'TV browser session':'Home returns since startup · '+s.returns+(s.delay?'  /  Last return '+s.delay.toPage+' ms':'')
+ $('log').textContent=s.log.slice(0,8).join('\n')
+ if(opening){
+  const ready=s.connected&&s.loaded
+  if(ready||Date.now()-opening>14000){
+   $('m').textContent=ready?(s.saved?'Lookout is ready on your TV.':'Connected for this session only. Check Activity in Settings.'):'TV hasn’t connected yet. Check your network and Windows firewall, then choose Open on TV.'
+   opening=0
+  }
+ }
+}
+async function poll(){
+ if(working)return
+ const id=++pollId
+ try{const s=await api('state');if(id===pollId&&!working)renderState(s)}
+ catch{if(id===pollId){$('offline').hidden=false;$('mode').textContent='Disconnected';$('mode').classList.remove('ok')}}
+}
+async function send(action,data={}){
+ if(working||action==='forget'&&!confirm('Forget this TV? You’ll need a new code to reconnect.'))return
+ working=true;pollId++
+ $('setup').inert=$('dashboard').inert=true
+ $('problem').textContent=action==='start'?'Requesting a code from the TV…':action==='pair'?'Connecting…':''
+ $('m').textContent=''
+ opening=0
+ let message='',failed=false
+ try{
+  const j=await api(action,data)
+  message=j.message
+  if(action==='pair'){
+   message='Paired. Opening Lookout…'
+   try{if(state.capabilities?.launch!==false)await api('launch',{});opening=Date.now()}
+   catch{message='Paired. Choose Open on TV to try launching again.'}
+  }
+  if(action==='launch')opening=Date.now()
+ }catch(e){
+  failed=true
+  message=action==='pair'?'Code not accepted. Try again or send a new code.':action==='start'?'Couldn’t reach that TV. Check its address, power and Wi-Fi.':e.message
+ }
+ working=false
+ $('setup').inert=$('dashboard').inert=false
+ await poll()
+ $('pin').value='';$('pair').disabled=true
+ if(state?.stage===1)$('pin').focus()
+ if(state?.stage===2){
+  if(!((action==='pair'||action==='launch')&&!failed&&!opening&&state.connected&&state.loaded))$('m').textContent=message
+ }
+ else $('problem').textContent=failed?message:''
+}
+poll();setInterval(poll,1500)
+</script>
+</body></html>

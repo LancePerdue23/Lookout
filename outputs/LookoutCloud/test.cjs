@@ -1,0 +1,58 @@
+// End-to-end check on the bench (start "node bench.cjs" first): node test.cjs [screenshot folder]
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert')
+const exe=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f=>fs.existsSync(f)),shots=process.argv[2]
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lookout-test-')),br=spawn(exe,['--headless=new','--remote-debugging-port=4191','--user-data-dir='+dir,'--window-size=1260,860','--no-first-run','about:blank'],{stdio:'ignore'})
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+;(async()=>{
+ let t;for(let i=0;i<40&&!t;i++){await sleep(250);try{t=(await (await fetch('http://127.0.0.1:4191/json')).json()).find(x=>x.type==='page')}catch{}}
+ const ws=new WebSocket(t.webSocketDebuggerUrl),wait={},errors=[];let n=0;await new Promise(r=>ws.onopen=r)
+ ws.onmessage=m=>{const j=JSON.parse(m.data);if(wait[j.id]){wait[j.id](j.result||j);delete wait[j.id]}if(j.method==='Runtime.exceptionThrown')errors.push(j.params.exceptionDetails.exception?.description||j.params.exceptionDetails.text)}
+ const cdp=(method,params={})=>new Promise(r=>{wait[++n]=r;ws.send(JSON.stringify({id:n,method,params}))})
+ const js=async x=>{const r=await cdp('Runtime.evaluate',{expression:'(async()=>{'+x+'})()',awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
+ const shot=async f=>{if(shots)fs.writeFileSync(path.join(shots,f+'.png'),Buffer.from((await cdp('Page.captureScreenshot')).data,'base64'))}
+ const is=async(name,x,want)=>{const got=await js(x);assert.deepEqual(got,want,name+': '+JSON.stringify(got));console.log('ok  '+name)}
+ await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Page.navigate',{url:'http://localhost:4190/bench'});await sleep(1500)
+ await js(`Object.assign(window,{w:ph.contentWindow,D:ph.contentDocument,W:ms=>new Promise(r=>setTimeout(r,ms)),T:i=>tv.contentDocument.getElementById(i),scr:()=>['xdash','xnight','xdoom'].filter(i=>T(i).style.display==='block').join()||'home'})`)
+ await is('pairing',`D.querySelector('#s-ip').value='192.168.1.50';D.querySelector('#s-ip').dispatchEvent(new Event('input'));D.querySelector('#s-pair').click();await W(300);D.querySelector('#s-pin').value='1234';D.querySelector('#s-code').requestSubmit();await W(400);return w.localStorage['lookout-key']`,'fake')
+ await is('turns the TV on and opens Lookout',`w.localStorage['lookout-wx']='1.5,2.5,Testville';await w.openApp('Lookout');await W(2500);return [S.power,S.app,scr(),tv.contentWindow.localStorage['lookout-wx']]`,[1,'17','home','1.5,2.5,Testville'])
+ await is('screens and Back',`var o=[];for(const m of ['dash','night']){await w.goScreen(m);await W(300);o.push(scr())}w.tap(8);await W(300);o.push(scr());return o`,['xdash','xnight','home'])
+ await is('arrows',`w.tap(39);w.tap(39);await W(400);return tv.contentDocument.querySelector('.active').title`,'Prime Video')
+ await is('wallpaper from the phone',`var s=D.querySelector('#s-wall');s.value='Moonrise';s.dispatchEvent(new Event('change'));await W(600);return tv.contentWindow.localStorage['lookout-wall']`,'Moonrise')
+ await js(`await w.goScreen('dash');await W(4000)`);await shot('dash');console.log('    '+await js(`return T('d-cpu').textContent+' fps, copy '+T('d-pc').textContent+', '+T('d-link').textContent`))
+ await is('Doom starts, gamepad shows',`[38,38,40,40,37,39,37,39,13].forEach(w.tap);await W(5000);return [scr(),T('d-doomMsg').textContent,D.querySelector('#adoom').classList.contains('hide')]`,['xdoom','',false])
+ await js(`for(const k of [27,13,13,13]){w.tap(k);await W(1000)}await W(2500)`);await shot('doom1')
+ await js(`w.press(38);await W(1300);w.release(38);w.press(39);await W(500);w.release(39);await W(400)`);await shot('doom2')
+ await is('Doom has no button',`return Array.from(D.querySelectorAll('button')).filter(b=>/doom/i.test(b.textContent+b.id)).length`,0)
+ await is('Doom exits',`w.tap(57);await W(400);return scr()`,'home')
+ await is('HDMI',`await w.openApp('HDMI 1');await w.poll();await W(300);return [S.input,D.querySelector('.where2').textContent]`,['hdmi1','Watching'])
+ await is('a screen button reopens Lookout from an input',`await w.goScreen('night');await W(2500);return [S.app,scr()]`,['17','xnight'])
+ await is('remote works inside apps',`await w.openApp('Netflix');w.tap(13);await W(300);return S.log.slice(-2)`,['launch 3/1 null','to app: 3/2'])
+ await is('volume',`await w.vol('set',30);await w.vol('up');return S.vol`,31)
+ await is('offline copy is complete',`var c=await caches.open((await caches.keys()).find(k=>k.startsWith('lookout-tv:')));return (await c.keys()).length`,5)
+ // ---- the same app with the PC on, then off ----
+ await is('waveform survives a reload',`var h=JSON.parse(tv.contentWindow.localStorage['lookout-hist']).length;await w.openApp('Lookout');await W(1500);return [h>0,JSON.parse(tv.contentWindow.localStorage['lookout-hist']).length===h]`,[true,true])
+ await is('Unlinked app offers PC setup and rejects external addresses',`D.querySelector('#ambient [data-open]').click();var a=D.querySelector('#s-pcaddress');a.value='https://example.org/abcdef12';D.querySelector('#s-pclink').requestSubmit();return [a.offsetWidth>0,w.pcAt]`,[true,''])
+ await is('Link from TV dashboard without losing phone pairing',`D.querySelector('#s-pcaddress').value='http://192.168.1.60:4177/abcdef12';D.querySelector('#s-pclink').requestSubmit();await W(300);return [w.pcAt,w.localStorage['lookout-key'],D.querySelector('#s-pctrust').href]`,['192.168.1.60/abcdef12','fake','https://192.168.1.60:4178/abcdef12'])
+ await js(`ph.contentWindow.location.reload();await W(1500);w=ph.contentWindow;D=ph.contentDocument;window.ai=()=>!D.querySelector('#ambient [data-pc][data-k="53"]').classList.contains('hide')`)
+ await js(`window.waves=()=>Array.from(D.querySelectorAll('[data-waves]'),b=>!b.classList.contains('hide')).concat(!D.querySelector('#wsheet').classList.contains('hide'))`)
+ await is('PC off: no Waves controls',`return waves()`,[false,false,false])
+ await is('PC off: AI button hidden, TV driven directly',`S.pcKeys=[];w.tap(39);await W(400);return [ai(),w.pcUp,S.pcKeys.length]`,[false,false,0])
+ await is('PC on: found by itself, AI shows, colours follow it',`S.pcOn=true;w.pcTried=0;await W(3200);return [w.pcUp,ai(),w.wallName]`,[true,true,'Moonrise'])
+ await is('Waves in both layouts, search and Back',`D.querySelector('[data-waves]').click();await W(200);D.querySelector('#wavesQuery').value="Bob's Burgers";D.querySelector('#wavesFilter').requestSubmit();await W(100);D.querySelector('#wavesBack').click();await W(100);return waves().concat(S.waves.map(x=>x.action),S.waves[1].q)`,[true,true,true,'open','filter','back',"Bob's Burgers"])
+ await js(`D.querySelector('[data-wclose]').click()`)
+ await is('PC on: Lookout opens the PC version',`await w.openApp('Lookout');await W(1500);await w.poll();await W(300);return [S.pcTV,S.log.slice(-1)[0]]`,[true,'pc Lookout'])
+ await is('PC on: keys and screens go through the PC',`S.pcKeys=[];w.tap(55);await W(300);var a=[scr(),S.pcKeys.join()];w.tap(55);await W(300);return a.concat(scr())`,['xdash','down55,up55','home'])
+ await is('PC on: Doom and wallpaper',`[38,38,40,40,37,39,37,39,13].forEach(w.tap);await W(4000);var o=[scr(),!D.querySelector('#adoom').classList.contains('hide')];w.tap(57);await W(300);o.push(scr());var s=D.querySelector('#s-wall');s.value='Lookout';s.dispatchEvent(new Event('change'));await W(100);o.push(S.pcWall);return o`,['xdoom',true,'home','Lookout'])
+ await is('PC switched off: next tap opens the hosted copy',`S.pcOn=false;await w.poll();await W(3500);var u=w.pcUp;await w.openApp('Lookout');await W(1500);return [u,ai(),S.pcTV,/^launch 4\\/17 .*w=Lookout/.test(S.log.slice(-1)[0]),scr()]`,[false,false,false,true,'home'])
+ await is('Waves stays hidden while offline',`return waves()`,[false,false,false])
+ await is('Waves reconnects and closes on disconnection',`S.pcOn=true;w.pcTried=0;w.poll();await W(400);D.querySelectorAll('[data-waves]')[1].click();await W(250);var on=waves();S.pcOn=false;w.poll();await W(400);return on.concat(waves())`,[true,true,true,false,false,false])
+ await is('Lookout checks a returning PC before opening offline',`S.pcOn=true;await w.openApp('Lookout');return [w.pcUp,S.pcTV,S.log.slice(-1)[0]]`,[true,true,'pc Lookout'])
+ await is('Unlink hides Waves and preserves TV pairing',`D.querySelector('#s-pcforget').click();return [w.pcAt,w.localStorage['lookout-key']].concat(waves())`,['','fake',false,false,false])
+ // ---- opening the app: Lookout comes up only from Vizio Home ----
+ await js(`window.reopen=async(o,ms)=>{Object.assign(S,{power:1,ns:4,app:'1',input:'SMARTCAST',pcOn:false},o);S.log=[];ph.contentWindow.location.reload();await W(ms);w=ph.contentWindow;return S.log.length}`)
+ await is('app opened on Vizio Home: Lookout opens',`return [await reopen({},2500),S.app]`,[1,'17'])
+ await is('app opened during an app, HDMI, TV off or with the PC on: nothing opens',`return [await reopen({ns:3},2500),await reopen({input:'HDMI-1'},2500),await reopen({power:0},3000),(w.localStorage['lookout-pc']='192.168.1.60/abcdef12',await reopen({pcOn:true},2500))]`,[0,0,0,0])
+ await is('TV still starting: Lookout opens once it is up',`var a=await reopen({power:0},1500);S.power=1;await W(3500);return [a,S.log.length]`,[0,1])
+ await is('a press cancels it',`var a=await reopen({power:0},1000);w.tap(39);S.power=1;await W(3500);return S.log.filter(x=>/^launch/.test(x)).length`,0)
+ assert.deepEqual(errors,[]);console.log('ok  no script errors')
+})().catch(e=>{console.error('FAILED '+e.message);process.exitCode=1}).finally(()=>{br.kill();setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}process.exit()},800)})

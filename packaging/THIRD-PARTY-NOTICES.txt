@@ -1,0 +1,29 @@
+Lookout — Third-Party Software & Artwork Notices
+================================================
+
+Lookout bundles the following open-source runtime components and libraries on Windows:
+
+1. Node.js (MIT License)
+   https://nodejs.org/
+   Copyright OpenJS Foundation and Node.js contributors.
+
+2. FFmpeg via @ffmpeg-installer/win32-x64
+   https://ffmpeg.org/
+   FFmpeg is licensed under the LGPL/GPL depending on build configuration.
+   Source code and licensing details are available at https://ffmpeg.org/legal.html.
+
+3. doom.wasm v0.1.0 (GPL-2.0 License)
+   https://github.com/jacobenget/doom.wasm
+   Includes the Doom shareware episode.
+
+4. JavaScript Dependencies:
+   - playwright-core (Apache-2.0 License) — https://playwright.dev/
+   - ws (MIT License) — https://github.com/websockets/ws
+   - qrcode (MIT License) — https://github.com/soldair/node-qrcode
+   - selfsigned (MIT License) — https://github.com/jfromaniello/selfsigned
+   - lgtv2 (MIT License) — https://github.com/hobbyquaker/lgtv2
+   - dns-packet (MIT License) — https://github.com/mafintosh/dns-packet
+
+5. Bundled Wallpapers:
+   Built-in Lookout and Moonrise scenes are included for local home display.
+   Users can add their own photos or capture Wallpaper Engine scenes locally.

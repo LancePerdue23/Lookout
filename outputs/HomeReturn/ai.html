@@ -1,0 +1,99 @@
+<!-- AI screen (5): Claude, Codex and Gemini side by side. Data comes from ais.cjs; server.cjs puts this file into tv.html at the AI marker. -->
+<style>
+#xai{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#0b0d12;color:#d9dee7;font:1.45vw/1.35 Consolas,'Courier New',monospace;text-align:left}
+#xai .top{position:absolute;top:1.6vh;left:2vw;right:2vw;height:5vh;display:flex;justify-content:space-between;align-items:baseline;font-size:2vw;color:#fff;white-space:nowrap}
+#xai .top span{font-size:1.3vw;color:#97a1b1}#xai .top b{color:#6fdc9a}#xai .top .nd{color:#ffc233;font-size:2.4vw;font-weight:bold}
+#xai .ai{position:absolute;top:8vh;bottom:2vh;width:31vw;display:flex;flex-direction:column}
+#ai-claude{left:2vw;--c:#e08a65}#ai-codex{left:34.5vw;--c:#7cc7ff}#ai-gemini{left:67vw;--c:#b9a2ff}
+#xai .h{display:flex;justify-content:space-between;align-items:baseline;font-size:2vw;color:var(--c);white-space:nowrap}#xai .h span{font-size:1.3vw;color:#97a1b1;overflow:hidden;text-overflow:ellipsis}#xai .h .on{color:#6fdc9a}#xai .h .nd{color:#ffc233;font-weight:bold}
+#xai .u{height:13.5vh;margin-top:.6vh;font-size:1.3vw;overflow:hidden}#xai .m{margin-top:.5vh}#xai .m div{display:flex;justify-content:space-between;white-space:nowrap}#xai .m b{font-weight:normal;color:#fff}
+#xai .m i{display:block;height:.9vh;margin-top:.3vh;border-radius:1vh;background:#232936;overflow:hidden}#xai .m i u{display:block;height:100%;background:var(--c)}#xai .m.hot i u{background:#ff5f56}#xai .m.hot b{color:#ff8a83}
+#xai .dim{color:#97a1b1}
+#xai .s{flex:1;min-height:0;display:flex;flex-direction:column}
+#xai .w{flex:1 1 0;min-height:0;margin-top:1.2vh;border:1px solid #2b3240;border-radius:.6vw;background:#10131a;display:flex;flex-direction:column;overflow:hidden}
+#xai .w.needs{border:.4vw solid #ffc233;background:#1c1606}
+#xai .w.idle{opacity:.85}
+#xai .w h4{margin:0;padding:.6vh .8vw;font-weight:normal;background:#191e28;overflow:hidden}#xai .w.needs h4{background:#3a2c06}
+#xai .w h4 div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xai .w h4 .t{color:#fff;font-weight:bold}#xai .w h4 .p{font-size:1.3vw;color:#97a1b1}
+#xai .st{font-weight:bold;color:#6fdc9a}#xai .needs .st{display:inline-block;padding:0 .5vw;border-radius:.3vw;background:#ffc233;color:#1c1606}#xai .failed .st{color:#ff5f56}#xai .done .st{color:#97a1b1}
+#xai .l{flex:1;min-height:0;padding:.6vh .8vw;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#xai .done .l,#xai .failed .l{justify-content:flex-start}
+#xai .l p{margin:.4vh 0 0;padding-left:1.4vw;text-indent:-1.4vw;white-space:pre-wrap;word-wrap:break-word;flex-shrink:0}
+#xai .l .you{color:#97a1b1}#xai .l .tool{color:#aeb8c8}#xai .l .tool em{font-style:normal;color:#6fdc9a}#xai .l .bad em{color:#ff5f56}#xai .l .say em{font-style:normal;color:var(--c)}
+#xai .x{margin-top:1vh}#xai .x div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#97a1b1;line-height:1.5}#xai .x em{font-style:normal;color:#6fdc9a}#xai .x b{font-weight:normal;color:#fff}
+#xai .x .needs,#xai .x .needs em,#xai .x .needs b{color:#ffc233;font-weight:bold}
+</style>
+<section id="xai"><div class="top" id="ai-top"></div><div class="ai" id="ai-claude"></div><div class="ai" id="ai-codex"></div><div class="ai" id="ai-gemini"></div></section>
+<script>
+(function(){
+var timer=0,busy=false,box=document.getElementById('xai')
+var preview=/^\/preview/.test(location.pathname)
+var NAME={claude:'Claude',codex:'Codex',gemini:'Gemini'},STATE={working:'WORKING',needs:'NEEDS YOU',done:'DONE',failed:'FAILED'}
+// All text is added as text nodes: log contents must never become markup
+function add(parent,tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.appendChild(e);return e}
+function ago(ms){var m=Math.floor(ms/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago'}
+function dur(ms){var m=Math.floor(ms/60000);return m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'}
+function cut(s,n){return s.length>n?s.slice(0,n)+'…':s}
+function panel(id,d,now){
+ var p=document.getElementById('ai-'+id),n=d.n,live=n.working+n.needs,h,u,w,s0=d.sessions[0]
+ p.textContent=''
+ h=add(p,'div','h',NAME[id])
+ if(n.needs)add(h,'span','nd','▲ '+n.needs+(n.needs>1?' need you':' needs you'))
+ else add(h,'span',live?'on':'',live?'● '+n.working+' working':s0?'idle, '+ago(now-s0.at):'idle')
+ u=add(p,'div','u')
+ if(!d.usage)add(u,'div','dim',id==='claude'?'Checking plan usage…':id==='codex'?'No usage reading yet':'No plan usage available')
+ else{
+  d.usage.windows.slice(0,2).forEach(function(x){
+   var m=add(u,'div','m'+(x.used>=90?' hot':'')),t=add(m,'div'),a=add(t,'span','',x.name+' ')
+   add(a,'b','',Math.round(x.used)+'% used');add(t,'span','dim',x.reset.replace(/^resets /,'→ '))
+   add(add(m,'i'),'u').style.width=Math.min(100,x.used)+'%'
+  })
+  add(u,'div','dim','Checked '+ago(now-d.usage.at)+(d.usage.note?' · '+d.usage.note:''))
+ }
+ w=add(p,'div','s')
+ if(!d.sessions.length)add(add(w,'div','w'),'h4','',d.error||'No threads yet')
+ else if(d.error)add(w,'div','dim',d.error)
+ d.sessions.forEach(function(s){
+  var f=add(w,'div','w '+s.state+(live?'':' idle')),l,h4=add(f,'h4'),r=add(h4,'div'),on=s.state==='working'||s.state==='needs',k=d.sessions.length>1?2:4
+  add(r,'span','st',STATE[s.state]);r.appendChild(document.createTextNode(' '+(on?dur(now-s.started):ago(now-s.at))))
+  add(h4,'div','t',s.title)
+  add(h4,'div','p',[s.project,s.model].filter(Boolean).join(' · '))
+  l=add(f,'div','l')
+  s.lines.slice(-k).forEach(function(x){
+   var e=add(l,'p',x.k+(x.bad?' bad':''));add(e,'em','',x.k==='you'?'> ':'● ');e.appendChild(document.createTextNode(cut(x.s,x.k==='say'?72:x.k==='you'?60:40)+(x.bad?'  (failed)':'')))
+  })
+ })
+ if(d.more.length){
+  w=add(p,'div','x')
+  d.more.forEach(function(s){var e=add(w,'div',s.state==='needs'?'needs':'');add(e,'em','',s.sub?'↳ ':'● ');add(e,'b','',s.title);e.appendChild(document.createTextNode(s.project?' · '+s.project:''))})
+  if(d.hidden)add(w,'div','','+ '+d.hidden+' more')
+ }
+}
+function top(d){
+ var t=document.getElementById('ai-top'),w=0,n=0,a
+ ;['claude','codex','gemini'].forEach(function(id){w+=d[id].n.working;n+=d[id].n.needs})
+ t.textContent='';a=add(t,'div')
+ if(n)add(a,'span','nd',n+(n>1?' need you':' needs you'));if(n&&w)a.appendChild(document.createTextNode(' · '))
+ if(w)add(a,'b','',w+' working')
+ if(!n&&!w)add(a,'span','dim','Nothing running')
+ add(t,'span','',d.source==='t3'?'T3 Code':'T3 Code database unavailable: showing CLI logs only')
+}
+function pull(){
+ if(busy||document.hidden)return
+ busy=true
+ var x=new XMLHttpRequest()
+ x.open(preview?'GET':'POST',preview?'/preview/ai':location.pathname,true);x.timeout=8000
+ x.onloadend=function(){
+  busy=false
+  var d;try{d=JSON.parse(x.responseText)}catch(e){}
+  if(d&&d.claude&&d.codex&&d.gemini){top(d);['claude','codex','gemini'].forEach(function(id){panel(id,d[id],d.now)})}
+  else{var p=document.getElementById('ai-top');p.textContent='';add(p,'div','','PC not answering. Retrying…');['claude','codex','gemini'].forEach(function(id){document.getElementById('ai-'+id).textContent=''})}
+ }
+ x.send(preview?null:'{"event":"ai"}')
+}
+window.lookoutAI={show:function(on){
+ box.style.display=on?'block':'none';clearInterval(timer)
+ if(on){pull();timer=setInterval(pull,2000)}
+}}
+})()
+</script>
