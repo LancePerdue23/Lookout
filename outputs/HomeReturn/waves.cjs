@@ -71,6 +71,11 @@ async function fetchProviders(rawUrl,fetchImpl=globalThis.fetch){
  try{parsed=JSON.parse(text)}catch{throw Error('URL did not return valid JSON.')}
  return saveProviders(parsed,u.href)
 }
+async function refreshSavedProviders(fetchImpl=globalThis.fetch){
+ const url=providers().sourceUrl
+ if(!url)return false
+ try{await fetchProviders(url,fetchImpl);return true}catch{return false}
+}
 function providerSummary(){
  const p=providers()
  const totalPlayers=p.players.length+(p.relayOrigin?1:0)
@@ -345,7 +350,7 @@ async function firefox(p,s=1,e=1){
   proc.once('error',()=>resolve(false));proc.once('spawn',()=>{proc.unref();resolve(true)})
  })
 }
-module.exports={launchBrowser,providers,clientProviders,providerSummary,saveProviders,clearProviders,fetchProviders,exportProviders,normalizeProviders,search,savePlace,catalogue,cover,firefox,seasons,mainTwo,parseSeasons}
+module.exports={launchBrowser,providers,clientProviders,providerSummary,saveProviders,clearProviders,fetchProviders,refreshSavedProviders,exportProviders,normalizeProviders,search,savePlace,catalogue,cover,firefox,seasons,mainTwo,parseSeasons}
 
 // Optional presentation data. Playback and season counts still come from the catalogue.
 const detailsCache=new Map()

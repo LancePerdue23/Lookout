@@ -776,8 +776,8 @@ pc.listen(50690,'127.0.0.1',async()=>{
  started=true;schedule(100)
  if(token)enablePhone()
  if(!process.env.LOOKOUT_NO_UPDATE_CHECK){
-  setTimeout(()=>updater.check().catch(()=>{}),5000).unref()
-  setInterval(()=>updater.check().catch(()=>{}),6*3600000).unref()
+  setTimeout(()=>{updater.check().catch(()=>{});waves.refreshSavedProviders().catch(()=>{})},5000).unref()
+  setInterval(()=>{updater.check().catch(()=>{});waves.refreshSavedProviders().catch(()=>{})},6*3600000).unref()
  }
  console.log('Lookout '+appVersion+'  |  Open '+origin)
  if(process.platform==='win32'&&manual&&!saved)require('node:child_process').spawn('cmd.exe',['/d','/c','start',origin],{windowsHide:true})

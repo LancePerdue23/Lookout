@@ -230,6 +230,12 @@ test('Watch providers fetch validates HTTPS public URLs, imports, exports, and c
  assert.equal(summary.players,2)
  assert.equal(summary.sourceUrl,'https://config.example/providers.json')
  assert.ok(w.exportProviders().includes('https://relay.example'))
+ // Background refresh updates when online and preserves existing config when offline
+ const updated={...sample,players:[...sample.players,['Backup','https://backup.example','/','']]}
+ assert.equal(await w.refreshSavedProviders(async()=>new Response(JSON.stringify(updated),{status:200})),true)
+ assert.equal(w.providerSummary().players,3)
+ assert.equal(await w.refreshSavedProviders(async()=>{throw Error('offline')}),false)
+ assert.equal(w.providerSummary().players,3)
  const cleared=w.clearProviders()
  assert.equal(cleared.configured,false)
  assert.equal(w.exportProviders(),null)
