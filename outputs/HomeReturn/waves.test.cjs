@@ -240,3 +240,29 @@ test('Watch providers fetch validates HTTPS public URLs, imports, exports, and c
  assert.equal(cleared.configured,false)
  assert.equal(w.exportProviders(),null)
 })
+
+test('Watch metadata search and season lookup work without scraping catalogue sites',async()=>{
+ const w=require('./waves.cjs')
+ const fakeFetch=async url=>{
+  if(url.endsWith('/catalog/movie/top/search=dune.json')){
+   return new Response(JSON.stringify({metas:[{id:'tt1160419',name:'Dune'}]}),{status:200})
+  }
+  if(url.endsWith('/catalog/series/top/search=dune.json')){
+   return new Response(JSON.stringify({metas:[{id:'tt10466872',name:'Dune: Prophecy'}]}),{status:200})
+  }
+  if(url.endsWith('/meta/movie/tt1160419.json')){
+   return new Response(JSON.stringify({meta:{id:'tt1160419',name:'Dune',moviedb_id:438631}}),{status:200})
+  }
+  if(url.endsWith('/meta/series/tt10466872.json')){
+   return new Response(JSON.stringify({meta:{id:'tt10466872',name:'Dune: Prophecy',moviedb_id:90228,videos:[{season:1,episode:1},{season:1,episode:6}]}}),{status:200})
+  }
+  return new Response('{}',{status:404})
+ }
+ const items=await w.metaSearch('https://meta.example','dune',fakeFetch)
+ assert.deepEqual(items,[
+  {path:'/movies/438631-dune',title:'Dune',pic:'tt1160419.jpg'},
+  {path:'/tv/90228-dune-prophecy',title:'Dune: Prophecy',pic:'tt10466872.jpg'}
+ ])
+ const rows=await w.metaSeasons('https://meta.example',items[1],fakeFetch)
+ assert.deepEqual(rows,[{number:1,count:6}])
+})

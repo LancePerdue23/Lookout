@@ -82,7 +82,7 @@ function providerSummary(){
  return {
   configured:totalPlayers>0||Boolean(p.catalogue),
   players:totalPlayers,
-  hasCatalogue:Boolean(p.catalogue||p.backupCatalogue),
+  hasCatalogue:Boolean(p.catalogue||p.backupCatalogue||p.metadata),
   hasRelay:Boolean(p.relayOrigin),
   sourceUrl:p.sourceUrl||''
  }
@@ -113,17 +113,103 @@ try{
  }
 }catch{}
 const extra=new Map(),searches=new Map(),recent=new Map()
+const slugify=t=>String(t||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+function metaRows(videos){
+ const found=new Map()
+ for(const v of videos||[]){
+  if(Number.isInteger(v?.season)&&v.season>0&&v.season<=999&&Number.isInteger(v?.episode)&&v.episode>0&&v.episode<=10000){
+   found.set(v.season,Math.max(found.get(v.season)||0,v.episode))
+  }
+ }
+ return [...found].sort((a,b)=>a[0]-b[0]).map(([number,count])=>({number,count}))
+}
+async function metaJson(metaOrigin,route,fetchImpl=globalThis.fetch){
+ const r=await fetchImpl(metaOrigin+'/'+route+'.json',{signal:AbortSignal.timeout(5500)})
+ if(!r.ok)throw Error('Metadata unavailable')
+ return r.json()
+}
+async function metaCatalog(metaOrigin,type,fetchImpl=globalThis.fetch){
+ if(!metaOrigin)return []
+ const {metas}=await metaJson(metaOrigin,'catalog/'+type+'/top',fetchImpl)
+ const out=[]
+ for(const m of metas||[]){
+  const id=Number(m?.moviedb_id),name=String(m?.name||'').trim()
+  if(!Number.isSafeInteger(id)||id<=0||!name||name.length>170)continue
+  const prefix=type==='series'?'/tv/':'/movies/'
+  const slug=slugify(name)
+  const pic=/^tt\d+$/.test(m?.id)?m.id+'.jpg':''
+  out.push({path:prefix+id+(slug?'-'+slug:''),title:name,pic})
+ }
+ return out
+}
+async function metaSearch(metaOrigin,q,fetchImpl=globalThis.fetch){
+ if(!metaOrigin)return []
+ const enc=encodeURIComponent(q)
+ const [movies,series]=await Promise.all([
+  metaJson(metaOrigin,'catalog/movie/top/search='+enc,fetchImpl).then(j=>(j.metas||[]).slice(0,8).map(m=>({type:'movie',m}))).catch(()=>[]),
+  metaJson(metaOrigin,'catalog/series/top/search='+enc,fetchImpl).then(j=>(j.metas||[]).slice(0,8).map(m=>({type:'series',m}))).catch(()=>[])
+ ])
+ const combined=[]
+ for(let i=0;i<Math.max(movies.length,series.length);i++){
+  if(movies[i])combined.push(movies[i])
+  if(series[i])combined.push(series[i])
+ }
+ const resolved=await Promise.all(combined.slice(0,12).map(async({type,m})=>{
+  const imdb=typeof m?.id==='string'&&/^tt\d+$/.test(m.id)?m.id:''
+  let id=Number(m?.moviedb_id),name=String(m?.name||'').trim(),videos=null
+  if((!Number.isSafeInteger(id)||id<=0)&&imdb){
+   const detail=await metaJson(metaOrigin,'meta/'+type+'/'+imdb,fetchImpl).catch(()=>null)
+   id=Number(detail?.meta?.moviedb_id)
+   if(!name&&detail?.meta?.name)name=String(detail.meta.name).trim()
+   videos=detail?.meta?.videos
+  }
+  if(!Number.isSafeInteger(id)||id<=0||!name||name.length>170)return null
+  const prefix=type==='series'?'/tv/':'/movies/'
+  const slug=slugify(name)
+  if(type==='series'&&videos){
+   const rows=metaRows(videos)
+   if(rows.length)seasonCache.set(String(id),{at:Date.now(),rows})
+  }
+  return {path:prefix+id+(slug?'-'+slug:''),title:name,pic:imdb?imdb+'.jpg':''}
+ }))
+ return [...new Map(resolved.filter(Boolean).map(i=>[i.path,i])).values()]
+}
+async function metaSeasons(metaOrigin,title,fetchImpl=globalThis.fetch){
+ if(!metaOrigin||!title)return []
+ const imdb=title.pic?.match(/^(tt\d+)\.jpg$/)?.[1]
+ let id=imdb||''
+ if(!id){
+  const cleanTitle=title.title.replace(/\s*\(\d{4}\)$/,'')
+  const clean=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+  const {metas}=await metaJson(metaOrigin,'catalog/series/top/search='+encodeURIComponent(cleanTitle),fetchImpl).catch(()=>({}))
+  const match=(metas||[]).find(m=>clean(m?.name||'')===clean(cleanTitle))
+  if(match?.id&&/^tt\d+$/.test(match.id))id=match.id
+ }
+ if(!id)return []
+ const {meta}=await metaJson(metaOrigin,'meta/series/'+id,fetchImpl).catch(()=>({}))
+ return metaRows(meta?.videos)
+}
 async function findTitles(q){
  const cfg=providers()
- if(!cfg.catalogue&&(!cfg.backupCatalogue||!cfg.backupDb))return []
- const browser=await launchBrowser()
- try{
-  const primary=cfg.catalogue?await waveTitles(browser,cfg.catalogue,q).catch(()=>null):null
-  if(primary?.length)return primary
-  const other=cfg.backupCatalogue&&cfg.backupDb?await flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,query:q}).catch(()=>null):null
-  if(!other&&!primary)throw Error('Search unavailable')
-  return other||primary
- }finally{await browser.close()}
+ if(cfg.metadata){
+  const viaMeta=await metaSearch(cfg.metadata,q).catch(()=>null)
+  if(viaMeta?.length)return viaMeta
+ }
+ if(cfg.catalogue||(cfg.backupCatalogue&&cfg.backupDb)){
+  const browser=await launchBrowser()
+  try{
+   const primary=cfg.catalogue?await waveTitles(browser,cfg.catalogue,q).catch(()=>null):null
+   if(primary?.length)return primary
+   const other=cfg.backupCatalogue&&cfg.backupDb?await flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,query:q}).catch(()=>null):null
+   if(other?.length)return other
+   if(primary)return primary
+   if(other)return other
+  }finally{await browser.close()}
+ }
+ const needle=q.toLowerCase()
+ const local=known().filter(i=>i.title.toLowerCase().includes(needle))
+ if(local.length)return local
+ throw Error('Search unavailable')
 }
 async function waveTitles(browser,site,q){
   for(let attempt=0;attempt<2;attempt++){
@@ -212,37 +298,49 @@ function launchBrowser(args=[]){
 }
 async function refresh(){
  const cfg=providers(),site=cfg.catalogue
- if(!site&&(!cfg.backupCatalogue||!cfg.backupDb))return
- const browser=await launchBrowser()
- try{
-  const results=await Promise.all(['/','/tv'].map(async route=>{
-   let items=[]
-   if(site){
-    const p=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'})
-    await p.route('**/*',r=>r.request().resourceType()==='document'&&r.request().url()===site+route?r.continue():r.abort())
-    for(let i=0;i<2&&!items.length;i++){
-     try{
-      await p.goto(site+route,{timeout:8500,waitUntil:'domcontentloaded'})
-      items=await p.evaluate(()=>Array.from(document.querySelectorAll('a#film-card')).map(a=>{
-       const title=a.querySelector('h3')?.textContent.trim()
-       const pic=decodeURIComponent(a.querySelector('img')?.getAttribute('src')||'').match(/image\.tmdb\.org\/t\/p\/w\d+\/([a-zA-Z0-9]+\.jpg)/)
-       return {title,path:a.getAttribute('href'),pic:pic?.[1]||''}
-      }))
-     }catch{}
+ if(!site&&(!cfg.backupCatalogue||!cfg.backupDb)&&!cfg.metadata)return
+ let results=[]
+ if(site||(cfg.backupCatalogue&&cfg.backupDb)){
+  const browser=await launchBrowser()
+  try{
+   results=await Promise.all(['/','/tv'].map(async route=>{
+    let items=[]
+    if(site){
+     const p=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'})
+     await p.route('**/*',r=>r.request().resourceType()==='document'&&r.request().url()===site+route?r.continue():r.abort())
+     for(let i=0;i<2&&!items.length;i++){
+      try{
+       await p.goto(site+route,{timeout:8500,waitUntil:'domcontentloaded'})
+       items=await p.evaluate(()=>Array.from(document.querySelectorAll('a#film-card')).map(a=>{
+        const title=a.querySelector('h3')?.textContent.trim()
+        const pic=decodeURIComponent(a.querySelector('img')?.getAttribute('src')||'').match(/image\.tmdb\.org\/t\/p\/w\d+\/([a-zA-Z0-9]+\.jpg)/)
+        return {title,path:a.getAttribute('href'),pic:pic?.[1]||''}
+       }))
+      }catch{}
+     }
+     await p.close()
     }
-    await p.close()
-   }
-   const prefix=route==='/'?'/movies/':'/tv/'
-   let clean=items.filter(i=>i.title&&i.title.length<170&&valid(i.path)&&i.path.startsWith(prefix))
-   if(!clean.length&&cfg.backupCatalogue&&cfg.backupDb)clean=await flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,type:route==='/'?'movie':'tv'}).catch(()=>[])
-   return clean.length?clean:list.filter(i=>i.path.startsWith(prefix))
-  }))
-  const unique=[...new Map(results.flat().map(i=>[i.path,i])).values()]
-  if(!unique.length)throw Error('Catalogue unavailable')
-  fs.mkdirSync(dir,{recursive:true})
-  fs.writeFileSync(cache+'.new',JSON.stringify(unique));fs.renameSync(cache+'.new',cache)
-  stamp=Date.now();list=unique
- }finally{await browser.close()}
+    const prefix=route==='/'?'/movies/':'/tv/'
+    let clean=items.filter(i=>i.title&&i.title.length<170&&valid(i.path)&&i.path.startsWith(prefix))
+    if(!clean.length&&cfg.backupCatalogue&&cfg.backupDb)clean=await flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,type:route==='/'?'movie':'tv'}).catch(()=>[])
+    return clean
+   }))
+  }finally{await browser.close()}
+ }
+ if(cfg.metadata){
+  const [m,s]=await Promise.all([
+   results[0]?.length?results[0]:metaCatalog(cfg.metadata,'movie').catch(()=>[]),
+   results[1]?.length?results[1]:metaCatalog(cfg.metadata,'series').catch(()=>[])
+  ])
+  results=[m.length?m:list.filter(i=>i.path.startsWith('/movies/')),s.length?s:list.filter(i=>i.path.startsWith('/tv/'))]
+ }else{
+  results=[results[0]?.length?results[0]:list.filter(i=>i.path.startsWith('/movies/')),results[1]?.length?results[1]:list.filter(i=>i.path.startsWith('/tv/'))]
+ }
+ const unique=[...new Map(results.flat().map(i=>[i.path,i])).values()]
+ if(!unique.length)throw Error('Catalogue unavailable')
+ fs.mkdirSync(dir,{recursive:true})
+ fs.writeFileSync(cache+'.new',JSON.stringify(unique));fs.renameSync(cache+'.new',cache)
+ stamp=Date.now();list=unique
 }
 async function catalogue(){
  if(Date.now()-stamp>6*3600000&&!flight&&Date.now()>retry){
@@ -252,6 +350,13 @@ async function catalogue(){
  if(!list.length)await flight
  return {items:known(false),stamp,history:Object.fromEntries(Object.entries(history).map(([k,{s,e,times,at}])=>[k,{s,e,times,at}]))}
 }
+function imageMime(buf){
+ if(!buf||buf.length<12)return ''
+ if(buf[0]===255&&buf[1]===216)return 'image/jpeg'
+ if(buf[0]===137&&buf[1]===80&&buf[2]===78&&buf[3]===71)return 'image/png'
+ if(buf.toString('ascii',0,4)==='RIFF'&&buf.toString('ascii',8,12)==='WEBP')return 'image/webp'
+ return ''
+}
 async function cover(res,name){
  if(!/^[a-zA-Z0-9]+\.jpg$/.test(name)||!known().some(i=>i.pic===name))return res.writeHead(404).end()
  try{
@@ -259,13 +364,16 @@ async function cover(res,name){
   let data
   if(fs.existsSync(f))data=fs.readFileSync(f)
   else{
-   const r=await fetch('https://image.tmdb.org/t/p/w300/'+name,{redirect:'error',signal:AbortSignal.timeout(9000)})
-   if(!r.ok||!r.headers.get('content-type')?.startsWith('image/jpeg'))throw Error()
+   const src=/^tt\d+\.jpg$/.test(name)?'https://images.metahub.space/poster/small/'+name.slice(0,-4)+'/img':'https://image.tmdb.org/t/p/w300/'+name
+   const r=await fetch(src,{redirect:'error',signal:AbortSignal.timeout(9000)})
+   if(!r.ok)throw Error()
    data=Buffer.from(await r.arrayBuffer())
-   if(data.length>750000||data[0]!==255||data[1]!==216)throw Error()
+   if(data.length>750000||!imageMime(data))throw Error()
+   fs.mkdirSync(dir,{recursive:true})
    fs.writeFileSync(f,data)
   }
-  res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'});res.end(data)
+  const mime=imageMime(data)||'image/jpeg'
+  res.writeHead(200,{'Content-Type':mime,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'});res.end(data)
  }catch{res.writeHead(404).end()}
 }
 const seasonCache=new Map(),requests=new Map()
@@ -293,38 +401,43 @@ async function seasons(id){
  if(requests.size>=2)return saved?.rows||[]
  const job=(async()=>{
   const cfg=providers(),site=cfg.catalogue
-  if(!site&&(!cfg.backupCatalogue||!cfg.backupDb))return saved?.rows||[]
-  const browser=await launchBrowser()
-  try{
-   const p=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'})
-   const url=site?site+title.path:''
-   if(url)await p.route('**/*',r=>r.request().resourceType()==='document'&&r.request().url()===url?r.continue():r.abort())
-   async function fromWaves(){
-   if(!url)return []
-   for(let attempt=0;attempt<2;attempt++){
-    try{
-     const response=await p.goto(url,{waitUntil:'domcontentloaded',timeout:8500})
-     if(!response?.ok())continue
-     const rows=parseSeasons(await response.text())
-     if(rows.length)return rows
-    }catch{}
-   }
-   return []
-   }
-   const fromFlow=()=>cfg.backupCatalogue&&cfg.backupDb?flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,query:title.title,id}).catch(()=>[]):Promise.resolve([])
-   let rows=await (title.flow?fromFlow():fromWaves())
-   if(!rows.length)rows=await (title.flow?fromWaves():fromFlow())
-   if(rows.length){
-      const data={at:Date.now(),rows}
-      seasonCache.set(id,data)
-      try{
-       fs.mkdirSync(dir,{recursive:true})
-       fs.writeFileSync(file+'.new',JSON.stringify(data));fs.renameSync(file+'.new',file)
-      }catch{}
-      return rows
-   }
-   return saved?.rows||[]
-  }finally{await browser.close()}
+  let rows=[]
+  if(cfg.metadata){
+   rows=await metaSeasons(cfg.metadata,title).catch(()=>[])
+  }
+  if(!rows.length&&(site||(cfg.backupCatalogue&&cfg.backupDb))){
+   const browser=await launchBrowser()
+   try{
+    const p=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'})
+    const url=site?site+title.path:''
+    if(url)await p.route('**/*',r=>r.request().resourceType()==='document'&&r.request().url()===url?r.continue():r.abort())
+    async function fromWaves(){
+    if(!url)return []
+    for(let attempt=0;attempt<2;attempt++){
+     try{
+      const response=await p.goto(url,{waitUntil:'domcontentloaded',timeout:8500})
+      if(!response?.ok())continue
+      const parsed=parseSeasons(await response.text())
+      if(parsed.length)return parsed
+     }catch{}
+    }
+    return []
+    }
+    const fromFlow=()=>cfg.backupCatalogue&&cfg.backupDb?flow.read(browser,{site:cfg.backupCatalogue,db:cfg.backupDb,query:title.title,id}).catch(()=>[]):Promise.resolve([])
+    rows=await (title.flow?fromFlow():fromWaves())
+    if(!rows.length)rows=await (title.flow?fromWaves():fromFlow())
+   }finally{await browser.close()}
+  }
+  if(rows.length){
+   const data={at:Date.now(),rows}
+   seasonCache.set(id,data)
+   try{
+    fs.mkdirSync(dir,{recursive:true})
+    fs.writeFileSync(file+'.new',JSON.stringify(data));fs.renameSync(file+'.new',file)
+   }catch{}
+   return rows
+  }
+  return saved?.rows||[]
  })().catch(()=>saved?.rows||[]).finally(()=>requests.delete(id))
  requests.set(id,job)
  return job
@@ -350,7 +463,7 @@ async function firefox(p,s=1,e=1){
   proc.once('error',()=>resolve(false));proc.once('spawn',()=>{proc.unref();resolve(true)})
  })
 }
-module.exports={launchBrowser,providers,clientProviders,providerSummary,saveProviders,clearProviders,fetchProviders,refreshSavedProviders,exportProviders,normalizeProviders,search,savePlace,catalogue,cover,firefox,seasons,mainTwo,parseSeasons}
+module.exports={launchBrowser,providers,clientProviders,providerSummary,saveProviders,clearProviders,fetchProviders,refreshSavedProviders,exportProviders,normalizeProviders,metaSearch,metaCatalog,metaSeasons,search,savePlace,catalogue,cover,firefox,seasons,mainTwo,parseSeasons}
 
 // Optional presentation data. Playback and season counts still come from the catalogue.
 const detailsCache=new Map()
