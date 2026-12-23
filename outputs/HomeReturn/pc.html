@@ -356,10 +356,11 @@ init().catch(()=>{el("notice").textContent="Reload this page to load your layout
 </script>
 <script>
 const $=el
-let working=false,state,phoneLink='',opening=0,scanId=0,pollId=0,dismissedUpdate=''
+let working=false,state,phoneLink='',opening=0,scanId=0,pollId=0,dismissedUpdate='',loadedVersion='',updatingNow=false
 function renderUpdate(u){
  if(!u)return
  const busyUp=u.status==='downloading'||u.status==='verifying'||u.status==='installing'
+ updatingNow=u.status==='installing'
  const showBanner=Boolean((u.available||busyUp)&&u.latest&&dismissedUpdate!==u.latest)
  $('updateBanner').hidden=!showBanner
  $('updateLink').href=u.url||'https://github.com/LancePerdue23/Lookout/releases/latest'
@@ -526,6 +527,8 @@ $('copy').onclick=async()=>{
  catch{prompt('Copy this private link',phoneLink)}
 }
 function renderState(s){
+ if(loadedVersion&&s.version&&s.version!==loadedVersion){location.reload();return}
+ if(s.version)loadedVersion=s.version
  const changed=state?.stage!==s.stage,paired=s.stage===2
  if(paired&&!changed&&s.phoneHost!==state.phoneHost)remote()
  state=s
@@ -594,7 +597,7 @@ async function poll(){
  if(working)return
  const id=++pollId
  try{const s=await api('state');if(id===pollId&&!working)renderState(s)}
- catch{if(id===pollId){$('offline').hidden=false;$('mode').textContent='Disconnected';$('mode').classList.remove('ok')}}
+ catch{if(id===pollId){$('offline').hidden=updatingNow;$('mode').textContent=updatingNow?'Updating…':'Disconnected';$('mode').classList.remove('ok')}}
 }
 async function send(action,data={}){
  if(working||action==='forget'&&!confirm('Forget this TV? You’ll need a new code to reconnect.'))return

@@ -23,16 +23,29 @@ namespace Lookout
             bool onlyOwn = false;
             bool noOpen = false;
             bool showVersion = false;
+            string runInstallerPath = null;
+            int runInstallerArgStart = -1;
 
-            foreach (string raw in args)
+            for (int i = 0; i < args.Length; i++)
             {
-                string arg = (raw ?? string.Empty).Trim().ToLowerInvariant();
+                string arg = (args[i] ?? string.Empty).Trim().ToLowerInvariant();
+                if (arg == "--run-installer" && i + 1 < args.Length)
+                {
+                    runInstallerPath = args[i + 1];
+                    runInstallerArgStart = i + 2;
+                    break;
+                }
                 if (arg == "--sign-in") signIn = true;
                 else if (arg == "--try") tryMode = true;
                 else if (arg == "--stop") stopMode = true;
                 else if (arg == "--only-own") onlyOwn = true;
                 else if (arg == "--no-open") noOpen = true;
                 else if (arg == "--version" || arg == "-v") showVersion = true;
+            }
+
+            if (!string.IsNullOrEmpty(runInstallerPath))
+            {
+                return LaunchInstaller(runInstallerPath, args, runInstallerArgStart);
             }
 
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -335,6 +348,44 @@ namespace Lookout
             catch (Exception ex)
             {
                 ShowStartError("Lookout could not start.\n\n" + ex.Message);
+                return 1;
+            }
+        }
+
+        private static string QuoteArg(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "\"\"";
+            if (value.IndexOfAny(new[] { ' ', '\t', '"' }) < 0) return value;
+            return "\"" + value.Replace("\"", "\\\"") + "\"";
+        }
+
+        private static int LaunchInstaller(string installerPath, string[] args, int argStart)
+        {
+            if (!File.Exists(installerPath)) return 1;
+            StringBuilder sb = new StringBuilder();
+            for (int i = argStart; i < args.Length; i++)
+            {
+                if (sb.Length > 0) sb.Append(' ');
+                sb.Append(QuoteArg(args[i]));
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = installerPath,
+                    Arguments = sb.ToString(),
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
+                return 0;
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                // ERROR_CANCELLED (1223): user declined the UAC prompt.
+                return ex.NativeErrorCode == 1223 ? 2 : 1;
+            }
+            catch
+            {
                 return 1;
             }
         }

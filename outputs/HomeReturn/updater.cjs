@@ -262,36 +262,60 @@ function create({
           }
         }
 
-        info.status = 'installing'
-        info.percent = 100
-
-        const localBase = (process.env.LOCALAPPDATA || '').toLowerCase()
-        const isPerUser = Boolean(installDir && localBase && installDir.toLowerCase().startsWith(localBase))
+        const localPrograms = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs').toLowerCase() : ''
+        const isPerUser = Boolean(installDir && localPrograms && installDir.toLowerCase().startsWith(localPrograms))
+        const setupArgs = [
+          ...(isPerUser ? ['/CURRENTUSER'] : []),
+          '/SILENT',
+          '/CLOSEAPPLICATIONS',
+          '/NORESTART',
+          '/RELAUNCH=1',
+          ...(isPerUser && installDir ? [`/DIR=${installDir}`] : [])
+        ]
 
         if (isPerUser) {
-          const child = spawnImpl(installerPath, [
-            '/CURRENTUSER',
-            '/SILENT',
-            '/CLOSEAPPLICATIONS',
-            '/NORESTART',
-            '/RELAUNCH=1',
-            `/DIR=${installDir}`
-          ], { detached: true, stdio: 'ignore', windowsHide: false })
-          child.unref?.()
-        } else {
-          // Standard elevation for Program Files install (one UAC prompt, then seamless in-place upgrade + relaunch)
-          const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
-          const dirArg = installDir ? `,'/DIR=${installDir.replace(/'/g, "''")}'` : ''
-          const cmd = `Start-Process -FilePath '${installerPath.replace(/'/g, "''")}' -ArgumentList '/SILENT','/CLOSEAPPLICATIONS','/NORESTART','/RELAUNCH=1'${dirArg} -Verb RunAs`
-          const child = spawnImpl(ps, ['-NoProfile', '-NonInteractive', '-Command', cmd], {
+          info.status = 'installing'
+          info.percent = 100
+          const child = spawnImpl(installerPath, setupArgs, {
             detached: true,
             stdio: 'ignore',
-            windowsHide: true
+            windowsHide: false
           })
           child.unref?.()
+          onExit()
+        } else {
+          // Use Lookout.exe's native ShellExecute helper so Windows UAC opens cleanly in the foreground.
+          // Do not exit prematurely: the installer's PrepareToInstall stops Lookout once UAC is approved.
+          const launcher = installDir ? path.join(installDir, 'Lookout.exe') : ''
+          if (launcher && fs.existsSync(launcher)) {
+            const helper = spawnImpl(launcher, ['--run-installer', installerPath, ...setupArgs], {
+              stdio: 'ignore',
+              windowsHide: true
+            })
+            const code = await new Promise((resolve, reject) => {
+              helper.once('error', reject)
+              helper.once('exit', c => resolve(c ?? 1))
+            })
+            if (code === 2) {
+              installing = false
+              info.status = 'available'
+              info.percent = 0
+              info.error = 'Update cancelled.'
+              return
+            }
+            if (code !== 0) throw new Error('Could not launch the update installer.')
+          } else {
+            const child = spawnImpl(installerPath, setupArgs, {
+              detached: true,
+              stdio: 'ignore',
+              windowsHide: false
+            })
+            child.unref?.()
+          }
+          info.status = 'installing'
+          info.percent = 100
+          onExit()
         }
-
-        onExit()
       } catch (e) {
         installing = false
         info.status = 'error'

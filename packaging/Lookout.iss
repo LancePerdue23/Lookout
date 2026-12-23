@@ -59,8 +59,8 @@ Name: "{autodesktop}\Lookout"; Filename: "{app}\Lookout.exe"; IconFilename: "{ap
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Lookout TV Controller"""; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Lookout TV Controller"" dir=in action=allow program=""{app}\runtime\node.exe"" profile=private enable=yes description=""Allow local TV and phone remote connections to Lookout on private networks"""; Flags: runhidden; Check: IsAdminInstallMode
 ; Launch Lookout right into one-click TV setup after interactive install, or automatically after an in-app silent update.
-Filename: "{app}\Lookout.exe"; Description: "Launch Lookout"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\Lookout.exe"; Flags: nowait postinstall; Check: ShouldRelaunchSilent
+Filename: "{app}\Lookout.exe"; Description: "Launch Lookout"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\Lookout.exe"; Flags: nowait postinstall runasoriginaluser; Check: ShouldRelaunchSilent
 
 [UninstallRun]
 Filename: "{app}\Lookout.exe"; Parameters: "--stop --only-own"; Flags: runhidden; RunOnceId: "StopLookoutController"

@@ -121,3 +121,60 @@ test('updater rejects mismatched SHA-256 without launching installer', async () 
   assert.equal(u.state().status, 'error')
   assert.match(u.state().error, /verification/i)
 })
+
+test('updater handles elevated Program Files install via Lookout.exe and stays alive if UAC is cancelled', async t => {
+  const os = require('node:os')
+  const path = require('node:path')
+  const { EventEmitter } = require('node:events')
+  const fakeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lookout-pf-'))
+  fs.writeFileSync(path.join(fakeDir, 'Lookout.exe'), '')
+  t.after(() => fs.rmSync(fakeDir, { recursive: true, force: true }))
+
+  const repo = 'LancePerdue23/Lookout'
+  const fakeBinary = Buffer.from('MZ-fake-lookout-installer-1.0.2')
+  const sha = crypto.createHash('sha256').update(fakeBinary).digest('hex')
+  const installerUrl = `https://github.com/${repo}/releases/download/v1.0.2/Lookout-Setup-1.0.2.exe`
+  const sumUrl = `https://github.com/${repo}/releases/download/v1.0.2/SHA256SUMS.txt`
+  const fetchImpl = async url => {
+    if (url.endsWith('/releases/latest')) {
+      return new Response(JSON.stringify({
+        tag_name: 'v1.0.2',
+        html_url: `https://github.com/${repo}/releases/tag/v1.0.2`,
+        assets: [
+          { name: 'Lookout-Setup-1.0.2.exe', browser_download_url: installerUrl, size: fakeBinary.length },
+          { name: 'SHA256SUMS.txt', browser_download_url: sumUrl }
+        ]
+      }), { status: 200 })
+    }
+    if (url === installerUrl) return new Response(fakeBinary, { status: 200 })
+    if (url === sumUrl) return new Response(`${sha}  Lookout-Setup-1.0.2.exe\n`, { status: 200 })
+    return new Response('', { status: 404 })
+  }
+
+  let exited = false
+  let spawnCall = null
+  const u = updater.create({
+    version: '1.0.1',
+    repo,
+    fetchImpl,
+    installDir: fakeDir,
+    spawnImpl: (file, args) => {
+      spawnCall = { file, args }
+      const ev = new EventEmitter()
+      setTimeout(() => ev.emit('exit', 2), 10) // Simulate UAC cancel
+      return ev
+    },
+    onExit: () => { exited = true }
+  })
+
+  await u.check({ force: true })
+  await u.install()
+  for (let i = 0; i < 40 && u.state().error !== 'Update cancelled.'; i++) await new Promise(r => setTimeout(r, 20))
+  assert.equal(exited, false)
+  assert.equal(u.state().status, 'available')
+  assert.equal(u.state().error, 'Update cancelled.')
+  assert.equal(spawnCall.file, path.join(fakeDir, 'Lookout.exe'))
+  assert.equal(spawnCall.args[0], '--run-installer')
+  assert.ok(!spawnCall.args.some(a => a.startsWith('/DIR=')))
+  try { fs.unlinkSync(spawnCall.args[1]) } catch {}
+})
