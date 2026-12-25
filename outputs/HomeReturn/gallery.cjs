@@ -5,8 +5,8 @@ exports.list=()=>fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.j
 exports.file=n=>pattern.test(n)?path.join(dir,n+'.jpg'):null
 // A wallpaper's loop sits beside its still as <name>.<Wallpaper Engine folder>.mp4.
 const films=()=>fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.mp4')):[]
-exports.moving=()=>films().map(f=>f.split('.')[0]).filter(n=>pattern.test(n))
-exports.film=n=>{const f=films().find(f=>f.startsWith(n+'.'));return f?path.join(dir,f):null}
+exports.moving=()=>{const have=new Set(exports.list());return [...new Set(films().map(f=>f.split('.')[0]).filter(n=>have.has(n)))]}
+exports.film=n=>{if(!pattern.test(n))return null;const f=films().find(f=>f.startsWith(n+'.'));return f?path.join(dir,f):null}
 exports.remove=n=>{
  const film=exports.film(n)
  if(film)fs.unlinkSync(film)
@@ -46,10 +46,10 @@ exports.names=()=>{
 }
 // Saves the wallpaper showing on the first monitor with its movement. Resolves to its name in the library.
 exports.engine=async record=>{
- const folder=scene(),id=path.basename(folder)
- const old=films().find(f=>f.endsWith('.'+id+'.mp4'))
+ const folder=scene(),id=path.basename(folder),existing=exports.list()
+ const old=films().find(f=>{const n=f.split('.')[0];return f===n+'.'+id+'.mp4'&&existing.includes(n)})
  if(old)return old.split('.')[0]
- if(exports.list().length>=12)throw Error('Library full. Remove a saved picture first.')
+ if(existing.length>=12)throw Error('Library full. Remove a saved picture first.')
  const {still,film}=await record(folder)
  const name=exports.add(still,'desktop')
  const t=title(id);if(t)keep({...saved(),[name]:t})

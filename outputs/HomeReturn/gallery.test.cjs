@@ -34,6 +34,20 @@ const record=film=>async folder=>{calls.push(folder);const b=Buffer.alloc(200,++
  // A loop whose folder name is "." must not read project.json from the root above it.
  project(shop,'Escaped');fs.writeFileSync(path.join(lib,'Desktop8-0123456789ab.jpg'),'x');fs.writeFileSync(path.join(lib,'Desktop8-0123456789ab...mp4'),'x')
  assert(!('Desktop8-0123456789ab' in gallery.names()))
+ // Stale or orphaned loops (e.g. a legacy built-in loop or an .mp4 whose .jpg is missing) must be ignored instead of short-circuiting engine().
+ fs.writeFileSync(path.join(lib,'Orange.333.mp4'),'legacy')
+ fs.writeFileSync(path.join(lib,'Desktop9-0123456789ab.333.mp4'),'orphan')
+ assert(!gallery.moving().includes('Orange')&&!gallery.moving().includes('Desktop9-0123456789ab'))
+ assert.equal(gallery.film('Orange'),null)
+ select(path.join(shop,'333','scene.pkg'));project(path.join(shop,'333'),'BladeRunner Orange')
+ const fresh=await gallery.engine(record(Buffer.from('fresh-film')))
+ assert.match(fresh,/^Desktop\d+-/);assert(gallery.list().includes(fresh));assert(gallery.moving().includes(fresh))
+ assert.equal(gallery.names()[fresh],'BladeRunner Orange')
+ // A folder name that happens to match the dot-suffix of an existing loop must not match it.
+ select(path.join(mine,'2','scene.pkg'))
+ const sub=await gallery.engine(record(Buffer.from('sub-film')))
+ assert.notEqual(sub,b);assert(gallery.list().includes(sub))
+ gallery.remove(fresh);gallery.remove(sub)
  gallery.remove(b);assert(!(b in saved()));gallery.remove(a);assert(!gallery.list().includes(a)&&!gallery.moving().includes(a)&&gallery.film(a)===null)
  select(path.join(tmp,'elsewhere','secret.mp4'));await assert.rejects(gallery.engine(record(null)))
  fs.rmSync(tmp,{recursive:true});console.log('ok')

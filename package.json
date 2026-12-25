@@ -1,6 +1,6 @@
 {
   "name": "lookout-tv",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Lookout TV launcher, Windows controller, and phone remote",
   "private": true,
   "engines": {
